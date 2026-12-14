@@ -1,0 +1,31 @@
+# KubernetesSubmissions
+
+My exercise submissions for [DevOps with Kubernetes 2026](https://courses.mooc.fi/org/uh-cs/courses/devops-with-kubernetes-2026).
+Each exercise has its own release and tag. The apps are written in Node.js with no extra packages.
+
+## Folders
+
+- `log_output/`: the Log output app (from 1.10 on, a writer and a reader container in one pod)
+- `ping-pong/`: the ping-pong app
+- `todo_app/`: the course project
+- `volumes/`: persistent volumes and claims, kept apart from the apps
+
+## Exercises
+
+### Chapter 2
+
+- [1.1](https://github.com/henrihgamache/KubernetesSubmissions/tree/1.1/log_output) Getting started
+- [1.2](https://github.com/henrihgamache/KubernetesSubmissions/tree/1.2/todo_app) The project, step 1
+- [1.3](https://github.com/henrihgamache/KubernetesSubmissions/tree/1.3/log_output) Declarative approach
+- [1.4](https://github.com/henrihgamache/KubernetesSubmissions/tree/1.4/todo_app) The project, step 2
+- [1.5](https://github.com/henrihgamache/KubernetesSubmissions/tree/1.5/todo_app) The project, step 3
+- [1.6](https://github.com/henrihgamache/KubernetesSubmissions/tree/1.6/todo_app) The project, step 4
+- [1.7](https://github.com/henrihgamache/KubernetesSubmissions/tree/1.7/log_output) External access with Ingress
+- [1.8](https://github.com/henrihgamache/KubernetesSubmissions/tree/1.8/todo_app) The project, step 5
+- [1.9](https://github.com/henrihgamache/KubernetesSubmissions/tree/1.9/ping-pong) More services
+- [1.10](https://github.com/henrihgamache/KubernetesSubmissions/tree/1.10/log_output) Even more services
+- [1.11](https://github.com/henrihgamache/KubernetesSubmissions/tree/1.11/ping-pong) Persisting data
+- [1.12](https://github.com/henrihgamache/KubernetesSubmissions/tree/1.12/todo_app) The project, step 6
+- [1.13](https://github.com/henrihgamache/KubernetesSubmissions/tree/1.13/todo_app) The project, step 7
+
+Release for each exercise: `https://github.com/henrihgamache/KubernetesSubmissions/releases/tag/<exercise>`
