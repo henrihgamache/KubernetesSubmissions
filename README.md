@@ -16,6 +16,7 @@ Secrets are kept encrypted with [SOPS](https://github.com/getsops/sops) and age 
 - `kustomization.yaml`: the whole course project as one Kustomize app (from 3.5 on): `kubectl apply -k .`
 - `namespaces/`: the namespaces `exercises` (Log output, ping-pong) and `project` (the course project)
 - `.github/workflows/`: GitHub Actions that build and deploy the course project to GKE (from 3.6 on)
+- `images/`: pictures for this README (from 3.12 on)
 - `gke/`: scripts to create and delete the Google Kubernetes Engine cluster and to build images that run on it (from 3.1 on)
 
 ## Google Kubernetes Engine (chapter 4)
@@ -88,6 +89,31 @@ For this course project the DIY Postgres is the better fit: it is far cheaper an
 same in k3d and GKE. For a real service where losing data or being down costs money,
 Cloud SQL's backups, upgrades and failover are usually worth its price.
 
+## Logs in GKE
+
+GKE sends every container's output to Google Cloud Logging when the cluster's logging
+includes workloads (it does by default). To check, or to turn it on:
+
+```sh
+gcloud container clusters describe dwk-cluster --zone=europe-north1-b --format="value(loggingConfig.componentConfig.enableComponents)"
+gcloud container clusters update dwk-cluster --zone=europe-north1-b --logging=SYSTEM,WORKLOAD
+```
+
+To find the project's logs: in the Cloud console, open Kubernetes Engine > Workloads >
+todo-backend-dep > Logs, or open Logging > Logs Explorer and run this query:
+
+```
+resource.type="k8s_container"
+resource.labels.cluster_name="dwk-cluster"
+resource.labels.namespace_name="project"
+resource.labels.container_name="todo-backend"
+```
+
+Adding `textPayload:"Todo received"` shows only the lines for new todos.
+The picture shows the log lines when a new todo is created:
+
+![The todo backend's logs in Google Cloud Logging when a todo is created](images/3.12-gke-logs.png)
+
 ## Exercises
 
 ### Chapter 2
@@ -132,5 +158,6 @@ Cloud SQL's backups, upgrades and failover are usually worth its price.
 - [3.9](https://github.com/henrihgamache/KubernetesSubmissions/tree/3.9#dbaas-vs-diy) DBaaS vs DIY (the comparison is below)
 - [3.10](https://github.com/henrihgamache/KubernetesSubmissions/tree/3.10/todo_backend/backup) The project, step 18 (daily database backup to Cloud Storage)
 - [3.11](https://github.com/henrihgamache/KubernetesSubmissions/tree/3.11) The project, step 19 (resource requests and limits in every container of the project)
+- [3.12](https://github.com/henrihgamache/KubernetesSubmissions/tree/3.12#logs-in-gke) The project, step 20 (the project's logs in Google Cloud: picture below)
 
 Release for each exercise: `https://github.com/henrihgamache/KubernetesSubmissions/releases/tag/<exercise>`
