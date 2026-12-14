@@ -1,11 +1,13 @@
-# The todo app's request for storage, in the project namespace. It binds to image-pv.
+# The todo app's disk for its cached picture, in the project namespace.
+# From exercise 3.5 there is no hand-made PersistentVolume any more: with no
+# storageClassName the cluster makes a disk for the claim by itself (local-path in
+# k3d, a Compute Engine persistent disk in GKE, which costs a little while it exists).
 apiVersion: v1
 kind: PersistentVolumeClaim
 metadata:
   name: image-claim
   namespace: project
 spec:
-  storageClassName: image-pv
   accessModes:
     - ReadWriteOnce
   resources:

@@ -19,7 +19,8 @@ spec:
             claimName: image-claim
       containers:
         - name: todo-app
-          image: henrihgamache/todo-app:2.6
+          # Kustomize puts the real image here (see images: in kustomization.yaml).
+          image: PROJECT/TODO-APP
           # All the settings in todo-config become environment variables.
           envFrom:
             - configMapRef:

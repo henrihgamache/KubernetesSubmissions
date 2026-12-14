@@ -1,4 +1,4 @@
-// Todo backend, exercise 2.10
+// Todo backend, exercise 3.5
 // GET /todos answers with the list of todos as JSON.
 // POST /todos makes a new todo. It takes JSON ({"content": "..."}) or the
 // todo app's HTML form (todo=...). A form post is sent back to the page.
@@ -6,6 +6,9 @@
 // Every request and every todo sent in is logged, and a todo longer than
 // TODO_MAX_LENGTH (140) characters is refused with status 400 and logged as
 // rejected, so it can be found in Grafana (Loki).
+// GET / and GET /healthz answer 200 "ok" (exercise 3.5): GKE's Ingress checks every
+// service at / and sends it no traffic until it answers 200. These checks come every
+// few seconds, so they are not logged.
 const http = require('http')
 const { Pool } = require('pg')
 
@@ -83,6 +86,11 @@ const logRequest = (req, res) => {
 }
 
 const server = http.createServer(async (req, res) => {
+  if (req.method === 'GET' && (req.url === '/' || req.url === '/healthz')) {
+    res.writeHead(200, { 'Content-Type': 'text/plain' })
+    res.end('ok\n')
+    return
+  }
   logRequest(req, res)
   try {
     if (req.method === 'GET' && req.url === '/todos') {

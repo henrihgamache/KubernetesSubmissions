@@ -1,10 +1,11 @@
+# Exercise 3.5: NodePort, because GKE's Ingress sends traffic to a port on the nodes.
 apiVersion: v1
 kind: Service
 metadata:
   name: todo-backend-svc
   namespace: project
 spec:
-  type: ClusterIP
+  type: NodePort
   selector:
     app: todo-backend
   ports:

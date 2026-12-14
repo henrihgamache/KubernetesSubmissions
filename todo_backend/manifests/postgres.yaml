@@ -1,6 +1,6 @@
 # Postgres for the todo list (exercise 2.8): a headless Service and a
 # StatefulSet with one replica. The pod is always called todo-db-stset-0 and
-# keeps its own disk (a claim made from volumeClaimTemplates by k3s' local-path).
+# keeps its own disk (a claim made from volumeClaimTemplates by the cluster's default storage class).
 apiVersion: v1
 kind: Service
 metadata:
@@ -54,7 +54,8 @@ spec:
         name: data
       spec:
         accessModes: ["ReadWriteOnce"]
-        storageClassName: local-path
+        # No storageClassName: the cluster's default class is used
+        # (local-path in k3d, a Compute Engine persistent disk in GKE).
         resources:
           requests:
             storage: 100Mi

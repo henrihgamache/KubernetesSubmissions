@@ -1,5 +1,8 @@
 # The page and the picture go to todo-app. A browser's form post to /todos goes
 # straight to todo-backend. The longer path wins, so /todos never reaches todo-app.
+# In GKE (from exercise 3.5) this makes a Google Cloud HTTP load balancer, which costs
+# money while it exists. It answers 404 or 502 for a few minutes, until both services
+# answer 200 at / ("kubectl get ing -n project" shows the address).
 apiVersion: networking.k8s.io/v1
 kind: Ingress
 metadata:

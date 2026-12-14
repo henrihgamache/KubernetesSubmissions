@@ -15,7 +15,8 @@ spec:
     spec:
       containers:
         - name: todo-backend
-          image: henrihgamache/todo-backend:2.10
+          # Kustomize puts the real image here (see images: in kustomization.yaml).
+          image: PROJECT/TODO-BACKEND
           # Settings from the todo-config ConfigMap (TODO_APP_URL, TODO_MAX_LENGTH and the PG* database settings).
           envFrom:
             - configMapRef:

@@ -13,6 +13,7 @@ Secrets are kept encrypted with [SOPS](https://github.com/getsops/sops) and age 
 - `todo_reminder/`: the hourly CronJob that adds a "Read <Wikipedia article>" todo (from 2.9 on)
 - `volumes/`: persistent volumes and claims, kept apart from the apps
 - `monitoring/`: Helm value files for Prometheus, Loki, Alloy and Grafana (from 2.10 on)
+- `kustomization.yaml`: the whole course project as one Kustomize app (from 3.5 on): `kubectl apply -k .`
 - `namespaces/`: the namespaces `exercises` (Log output, ping-pong) and `project` (the course project)
 - `gke/`: scripts to create and delete the Google Kubernetes Engine cluster and to build images that run on it (from 3.1 on)
 
@@ -63,5 +64,6 @@ PROJECT_ID=<project-id> ./gke/delete-cluster.sh        # remove everything that 
 - [3.2](https://github.com/henrihgamache/KubernetesSubmissions/tree/3.2/log_output) Back to Ingress
 - [3.3](https://github.com/henrihgamache/KubernetesSubmissions/tree/3.3/log_output) To the Gateway
 - [3.4](https://github.com/henrihgamache/KubernetesSubmissions/tree/3.4/ping-pong) Rewritten routing
+- [3.5](https://github.com/henrihgamache/KubernetesSubmissions/tree/3.5) The project, step 14 (Kustomize: `kustomization.yaml`)
 
 Release for each exercise: `https://github.com/henrihgamache/KubernetesSubmissions/releases/tag/<exercise>`

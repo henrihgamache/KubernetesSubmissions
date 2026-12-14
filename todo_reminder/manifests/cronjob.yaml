@@ -17,7 +17,8 @@ spec:
           restartPolicy: Never
           containers:
             - name: todo-reminder
-              image: henrihgamache/todo-reminder:2.9
+              # Kustomize puts the real image here (see images: in kustomization.yaml).
+              image: PROJECT/TODO-REMINDER
               env:
                 - name: WIKIPEDIA_RANDOM_URL
                   valueFrom:

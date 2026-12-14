@@ -1,0 +1,31 @@
+# Exercise 3.5: the course project (everything in the project namespace) as one app.
+#   kubectl kustomize .    shows the finished YAML without applying it
+#   kubectl apply -k .     applies it
+# Before the first apply, make the namespace and the database password Secret
+# (see NOTES or the README):
+#   kubectl apply -f namespaces/project.yaml
+#   sops --decrypt todo_backend/secrets/db-secret.enc.yaml | kubectl apply -f -
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: project
+resources:
+  - todo_app/manifests/configmap.yaml
+  - volumes/image-persistentvolumeclaim.yaml
+  - todo_backend/manifests/postgres.yaml
+  - todo_backend/manifests/deployment.yaml
+  - todo_backend/manifests/service.yaml
+  - todo_app/manifests/deployment.yaml
+  - todo_app/manifests/service.yaml
+  - todo_app/manifests/ingress.yaml
+  - todo_reminder/manifests/cronjob.yaml
+# The deployments say PROJECT/TODO-APP and so on; Kustomize swaps in these images.
+images:
+  - name: PROJECT/TODO-APP
+    newName: henrihgamache/todo-app
+    newTag: "2.6"
+  - name: PROJECT/TODO-BACKEND
+    newName: henrihgamache/todo-backend
+    newTag: "3.5"
+  - name: PROJECT/TODO-REMINDER
+    newName: henrihgamache/todo-reminder
+    newTag: "2.9"
