@@ -1,4 +1,4 @@
-// Ping-pong, exercise 4.1
+// Ping-pong, exercise 4.4 (the same code as 4.1; the new tag is the update the canary checks)
 // GET / answers "pong N" and adds 1 to N after each answer. The HTTPRoute turns the
 // outside path /pingpong into /.
 // GET /pings answers with N alone, for the Log output app.

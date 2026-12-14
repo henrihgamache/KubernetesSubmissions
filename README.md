@@ -56,6 +56,19 @@ The number of pods made by StatefulSets in the `prometheus` namespace (more in `
 count(kube_pod_info{namespace="prometheus", created_by_kind="StatefulSet"})
 ```
 
+### Canary release (4.4)
+
+Ping-pong is an Argo Rollouts `Rollout` (`ping-pong/manifests/rollout.yaml`) with two pods. A new
+version first replaces one of them, then the AnalysisTemplate `cpu-usage`
+(`ping-pong/manifests/analysistemplate.yaml`) asks Prometheus once a minute for five minutes:
+
+```promql
+scalar(sum(rate(container_cpu_usage_seconds_total{namespace="exercises", container!=""}[5m])))
+```
+
+If the CPU use of all containers in the namespace reaches the limit (0.2 cores), the update is
+stopped and the old version comes back. With the limit set very low (0.0001) no update gets through.
+
 ## Google Kubernetes Engine (chapter 4)
 
 The cluster costs money while it exists, so it is made and deleted with scripts:

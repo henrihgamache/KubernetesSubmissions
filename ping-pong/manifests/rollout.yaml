@@ -1,10 +1,28 @@
-apiVersion: apps/v1
-kind: Deployment
+# Exercise 4.4: a Rollout (Argo Rollouts) instead of a Deployment. Its pod template is the
+# same as before. A new image goes first to one pod of two (setWeight: 50); then the
+# AnalysisTemplate cpu-usage watches the CPU use of the whole namespace for 5 minutes.
+# If it goes over the limit, Argo Rollouts goes back to the old version by itself.
+apiVersion: argoproj.io/v1alpha1
+kind: Rollout
 metadata:
   name: ping-pong-dep
   namespace: exercises
 spec:
-  replicas: 1
+  replicas: 2
+  strategy:
+    canary:
+      steps:
+        - setWeight: 50
+        - analysis:
+            templates:
+              - templateName: cpu-usage
+            args:
+              # The most CPU (in cores) that all containers in the namespace may use
+              # together. The apps use about 0.01 cores when idle, so 0.2 leaves room for
+              # normal traffic but not for a busy loop. Set it to 0.0001 to see an update
+              # being stopped and rolled back.
+              - name: cpu-limit
+                value: "0.2"
   selector:
     matchLabels:
       app: ping-pong
@@ -15,7 +33,7 @@ spec:
     spec:
       containers:
         - name: ping-pong
-          image: henrihgamache/ping-pong:4.1
+          image: henrihgamache/ping-pong:4.4
           env:
             - name: PORT
               value: "3000"
