@@ -1,4 +1,7 @@
-// Todo app (the course project), exercise 2.6
+// Todo app (the course project), exercise 4.2
+// Exercise 4.2: GET /healthz answers 200 for this app's probes, and the page has a
+// "Break the app" button. It posts to /todos/break, which the Gateway sends to
+// todo-backend; the backend then answers 500 until Kubernetes restarts it.
 // Answers GET / with an HTML page that shows a random picture from Lorem Picsum,
 // a field and a button for a new todo, and the list of todos, which it gets
 // from the todo-backend service. The form posts new todos to /todos, which
@@ -132,11 +135,14 @@ const page = (todos) => `<!DOCTYPE html>
     </form>
     ${
       todos === null
-        ? '<p>The todos could not be loaded right now.</p>'
+        ? '<p>The todos could not be loaded right now. If the app was just broken, it restarts by itself in a few seconds.</p>'
         : `<ul>
       ${todos.map((todo) => `<li>${escapeHtml(todo.content)}</li>`).join('\n      ')}
     </ul>`
     }
+    <form action="${escapeHtml(TODOS_FORM_ACTION)}/break" method="POST">
+      <button type="submit">Break the app</button>
+    </form>
     <p>DevOps with Kubernetes 2026</p>
   </body>
 </html>
@@ -147,6 +153,11 @@ const server = http.createServer(async (req, res) => {
     const todos = await fetchTodos()
     res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' })
     res.end(page(todos))
+    return
+  }
+  if (req.method === 'GET' && req.url === '/healthz') {
+    res.writeHead(200, { 'Content-Type': 'application/json' })
+    res.end(JSON.stringify({ status: 'ok' }))
     return
   }
   if (req.method === 'GET' && req.url === '/image') {

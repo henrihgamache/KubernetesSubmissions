@@ -36,6 +36,20 @@ spec:
               value: "3000"
           ports:
             - containerPort: 3000
+          # Exercise 4.2: the page's own server answers /healthz.
+          readinessProbe:
+            httpGet:
+              path: /healthz
+              port: 3000
+            initialDelaySeconds: 3
+            periodSeconds: 5
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: 3000
+            initialDelaySeconds: 10
+            periodSeconds: 10
+            failureThreshold: 3
           # Exercise 3.11: a small Node.js server uses about 55 MiB and almost no CPU when idle.
           # requests is what the scheduler keeps free for it; limits is the most it may use.
           resources:

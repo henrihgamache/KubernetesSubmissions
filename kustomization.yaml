@@ -23,10 +23,10 @@ resources:
 images:
   - name: PROJECT/TODO-APP
     newName: henrihgamache/todo-app
-    newTag: "2.6"
+    newTag: "4.2"
   - name: PROJECT/TODO-BACKEND
     newName: henrihgamache/todo-backend
-    newTag: "3.5"
+    newTag: "4.2"
   - name: PROJECT/TODO-REMINDER
     newName: henrihgamache/todo-reminder
     newTag: "2.9"

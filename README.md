@@ -39,6 +39,15 @@ pod is 0/1 READY and gets no traffic. Log output's reader container answers `/re
 when ping-pong gives it a count, so without the database the Log output pod is 1/2 READY.
 Applying the database StatefulSet makes them 1/1 and 2/2 by themselves.
 
+### Probes and the break button (4.2)
+
+- todo-backend: the readinessProbe asks `/readyz`, which answers 200 only when the database answers.
+  The livenessProbe asks `/healthz`.
+- The page has a "Break the app" button. It posts to `/todos/break`; the backend sets
+  `isHealthy = false`, answers 500 to everything, and `/healthz` answers 500. After three failed
+  liveness checks Kubernetes restarts the container, and the app works again.
+- todo-app: both probes ask its own `/healthz`.
+
 ## Google Kubernetes Engine (chapter 4)
 
 The cluster costs money while it exists, so it is made and deleted with scripts:

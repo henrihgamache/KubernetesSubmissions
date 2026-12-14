@@ -1,14 +1,18 @@
-// Todo backend, exercise 3.5
+// Todo backend, exercise 4.2
 // GET /todos answers with the list of todos as JSON.
 // POST /todos makes a new todo. It takes JSON ({"content": "..."}) or the
 // todo app's HTML form (todo=...). A form post is sent back to the page.
 // The todos are saved in a Postgres database.
 // Every request and every todo sent in is logged, and a todo longer than
-// TODO_MAX_LENGTH (140) characters is refused with status 400 and logged as
-// rejected, so it can be found in Grafana (Loki).
-// GET / and GET /healthz answer 200 "ok" (exercise 3.5): GKE's Ingress checks every
-// service at / and sends it no traffic until it answers 200. These checks come every
-// few seconds, so they are not logged.
+// TODO_MAX_LENGTH (140) characters is refused with status 400 and logged as rejected.
+// GET / answers 200 "ok" (GKE's Ingress checked every service at /).
+// Exercise 4.2:
+// - GET /readyz answers 200 only when the database answers (readinessProbe).
+// - GET /healthz answers 200 {"status":"ok"} while the app is healthy and
+//   500 {"status":"unhealthy"} after it is broken (livenessProbe).
+// - POST /todos/break "breaks" the app: isHealthy becomes false, and every request but
+//   the probes answers 500. The livenessProbe then fails, Kubernetes restarts the
+//   container, and the new process starts healthy again.
 const http = require('http')
 const { Pool } = require('pg')
 
@@ -35,7 +39,15 @@ const pool = new Pool({
   user: requireEnv('PGUSER'),
   password: requireEnv('PGPASSWORD'),
   database: requireEnv('PGDATABASE'),
+  // A missing database makes a query fail after 2 seconds, within the probe's time.
+  connectionTimeoutMillis: 2000,
 })
+// A database that goes away later must not crash the app: pg reports it here.
+pool.on('error', (error) => console.error(`Database connection lost: ${error.message}`))
+
+// Exercise 4.2: false after the break button is pressed, until the container restarts.
+let isHealthy = true
+let databaseReady = false
 
 // Makes the table if it doesn't exist yet. The database may still be starting
 // when this pod starts, so it tries again every 3 seconds.
@@ -47,6 +59,7 @@ const setUpDatabase = async () => {
         content TEXT NOT NULL,
         created_at TIMESTAMPTZ NOT NULL DEFAULT now()
       )`)
+      databaseReady = true
       console.log('Connected to the database')
       return
     } catch (error) {
@@ -86,12 +99,49 @@ const logRequest = (req, res) => {
 }
 
 const server = http.createServer(async (req, res) => {
-  if (req.method === 'GET' && (req.url === '/' || req.url === '/healthz')) {
+  if (req.method === 'GET' && req.url === '/') {
     res.writeHead(200, { 'Content-Type': 'text/plain' })
     res.end('ok\n')
     return
   }
+  // The probes come every few seconds, so they are not logged.
+  if (req.method === 'GET' && req.url === '/healthz') {
+    if (!isHealthy) {
+      sendJson(res, 500, { status: 'unhealthy' })
+      return
+    }
+    sendJson(res, 200, { status: 'ok' })
+    return
+  }
+  if (req.method === 'GET' && req.url === '/readyz') {
+    try {
+      if (!databaseReady) {
+        throw new Error('the table is not made yet')
+      }
+      await pool.query('SELECT 1')
+      sendJson(res, 200, { status: 'ready' })
+    } catch (error) {
+      sendJson(res, 503, { status: 'not ready', reason: error.message })
+    }
+    return
+  }
   logRequest(req, res)
+  if (!isHealthy) {
+    sendJson(res, 500, { error: 'The app is broken, it will be restarted soon' })
+    return
+  }
+  if (req.method === 'POST' && req.url === '/todos/break') {
+    isHealthy = false
+    console.log('The break button was pressed: the app is now unhealthy')
+    if (isJson(req)) {
+      sendJson(res, 200, { status: 'broken' })
+    } else {
+      // The browser's form post: back to the page, which now shows the app as broken.
+      res.writeHead(303, { Location: TODO_APP_URL })
+      res.end()
+    }
+    return
+  }
   try {
     if (req.method === 'GET' && req.url === '/todos') {
       const result = await pool.query('SELECT id, content FROM todos ORDER BY id')
@@ -141,10 +191,11 @@ const server = http.createServer(async (req, res) => {
   }
 })
 
-setUpDatabase().then(() => {
-  server.listen(PORT, () => {
-    console.log(`Server started in port ${PORT}`)
-  })
+// The server starts at once, so the readiness probe can answer "not ready" while the
+// database is still missing.
+server.listen(PORT, () => {
+  console.log(`Server started in port ${PORT}`)
 })
+setUpDatabase()
 
 process.on('SIGTERM', () => server.close(() => pool.end().then(() => process.exit(0))))
