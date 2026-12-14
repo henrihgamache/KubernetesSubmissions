@@ -67,5 +67,6 @@ PROJECT_ID=<project-id> ./gke/delete-cluster.sh        # remove everything that 
 - [3.4](https://github.com/henrihgamache/KubernetesSubmissions/tree/3.4/ping-pong) Rewritten routing
 - [3.5](https://github.com/henrihgamache/KubernetesSubmissions/tree/3.5) The project, step 14 (Kustomize: `kustomization.yaml`)
 - [3.6](https://github.com/henrihgamache/KubernetesSubmissions/tree/3.6/.github/workflows) The project, step 15 (GitHub Actions: `.github/workflows/main.yaml`)
+- [3.7](https://github.com/henrihgamache/KubernetesSubmissions/tree/3.7/.github/workflows) The project, step 16 (an environment for each branch)
 
 Release for each exercise: `https://github.com/henrihgamache/KubernetesSubmissions/releases/tag/<exercise>`

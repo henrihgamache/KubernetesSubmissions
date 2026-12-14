@@ -1,16 +1,21 @@
-# Exercise 3.6: every push to main that changes the course project builds its three
+# Exercises 3.6 and 3.7: every push that changes the course project builds its three
 # images, pushes them to Google Artifact Registry and deploys them to GKE with Kustomize.
+# Each branch gets its own environment: main goes to the namespace project, any other
+# branch to a namespace with the branch's name (made the first time, and labelled
+# dwk-environment=branch so that delete-environment.yaml may remove it later).
 #
 # Needs (see NOTES, gke/setup-github-deploy.sh does the Google Cloud part):
 # - a GitHub environment called GKE_PROJECT with the secrets GKE_PROJECT (project id),
 #   WORKLOAD_IDENTITY_PROVIDER and SERVICE_ACCOUNT
 # - the cluster running, with the namespace project and the Secret todo-db-secret in it
+#   (a branch's namespace gets a copy of that Secret)
+# - branch names that are valid namespace names (lowercase letters, digits and -)
 name: Release the project
 
 on:
   push:
     branches:
-      - main
+      - '**' # every branch, but not tags (pushing a release tag deploys nothing)
     paths:
       - 'todo_app/**'
       - 'todo_backend/**'
@@ -29,12 +34,12 @@ env:
   GKE_ZONE: europe-north1-b
   REGISTRY: europe-north1-docker.pkg.dev
   REPOSITORY: dwk-images # the Docker repository in Artifact Registry
-  NAMESPACE: project
   BRANCH: ${{ github.ref_name }}
 
 jobs:
   build-publish-deploy:
     name: Build, Publish and Deploy
+    if: ${{ !github.event.deleted }} # deleting a branch deploys nothing
     runs-on: ubuntu-latest
     environment: GKE_PROJECT
     steps:
@@ -72,13 +77,45 @@ jobs:
       - name: Set up Kustomize
         uses: imranismail/setup-kustomize@v3
 
-      - name: Deploy
+      - name: Choose the namespace
         run: |
-          if ! kubectl get secret todo-db-secret -n "$NAMESPACE" >/dev/null; then
-            echo "The Secret todo-db-secret is missing in the namespace $NAMESPACE."
+          if [ "$BRANCH" = main ]; then
+            echo "NAMESPACE=project" >> "$GITHUB_ENV"
+          elif [ "$BRANCH" = project ]; then
+            echo "A branch called project would overwrite main's environment. Rename the branch."
+            exit 1
+          else
+            echo "NAMESPACE=$BRANCH" >> "$GITHUB_ENV"
+          fi
+
+      - name: Make the namespace and its Secret
+        run: |
+          if ! kubectl get secret todo-db-secret -n project >/dev/null; then
+            echo "The Secret todo-db-secret is missing in the namespace project."
             echo "Apply it once from your computer: sops --decrypt todo_backend/secrets/db-secret.enc.yaml | kubectl apply -f -"
             exit 1
           fi
+          if [ "$NAMESPACE" != project ]; then
+            # Never deploy a branch into a namespace that the pipeline didn't make,
+            # like exercises or kube-system.
+            if kubectl get namespace "$NAMESPACE" >/dev/null 2>&1 &&
+              [ "$(kubectl get namespace "$NAMESPACE" -o jsonpath='{.metadata.labels.dwk-environment}')" != branch ]; then
+              echo "The namespace $NAMESPACE already exists for something else. Rename the branch."
+              exit 1
+            fi
+            kubectl create namespace "$NAMESPACE" --dry-run=client -o yaml | kubectl apply -f -
+            kubectl label namespace "$NAMESPACE" dwk-environment=branch --overwrite
+            # The branch's own database uses the same password: copy the Secret over.
+            if ! kubectl get secret todo-db-secret -n "$NAMESPACE" >/dev/null 2>&1; then
+              kubectl get secret todo-db-secret -n project -o json \
+                | jq '{apiVersion, kind, type, data, metadata: {name: .metadata.name}}' \
+                | kubectl apply -n "$NAMESPACE" -f -
+            fi
+          fi
+
+      - name: Deploy
+        run: |
+          kustomize edit set namespace "$NAMESPACE"
           image="$REGISTRY/$PROJECT_ID/$REPOSITORY"
           kustomize edit set image \
             "PROJECT/TODO-APP=$image/todo-app:$BRANCH-$GITHUB_SHA" \
