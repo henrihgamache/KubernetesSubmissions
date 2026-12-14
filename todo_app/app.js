@@ -1,4 +1,4 @@
-// Todo app (the course project), exercise 2.2
+// Todo app (the course project), exercise 2.6
 // Answers GET / with an HTML page that shows a random picture from Lorem Picsum,
 // a field and a button for a new todo, and the list of todos, which it gets
 // from the todo-backend service. The form posts new todos to /todos, which
@@ -9,13 +9,29 @@ const fs = require('fs')
 const http = require('http')
 const path = require('path')
 
-const PORT = process.env.PORT || 3000
-const IMAGE_URL = process.env.IMAGE_URL || 'https://picsum.photos/1200'
-// How long one picture is shown, in seconds. 600 seconds is 10 minutes.
-const IMAGE_MAX_AGE_SECONDS = Number(process.env.IMAGE_MAX_AGE_SECONDS || 600)
-const directory = process.env.FILES_DIR || path.join(__dirname, 'files')
+// Every setting comes from an environment variable (exercise 2.6). In the cluster
+// they are set by todo_app/manifests/configmap.yaml and deployment.yaml.
+// The app stops at once with a clear message if one is missing.
+const requireEnv = (name) => {
+  const value = process.env[name]
+  if (value === undefined || value === '') {
+    console.error(`The environment variable ${name} is missing`)
+    process.exit(1)
+  }
+  return value
+}
+
+const PORT = Number(requireEnv('PORT'))
+const IMAGE_URL = requireEnv('IMAGE_URL')
+// How long one picture is shown, in seconds (600 seconds is 10 minutes).
+const IMAGE_MAX_AGE_SECONDS = Number(requireEnv('IMAGE_MAX_AGE_SECONDS'))
+const directory = requireEnv('FILES_DIR')
 // Where todo-backend answers inside the cluster (see todo_backend/manifests/service.yaml).
-const TODO_BACKEND_URL = process.env.TODO_BACKEND_URL || 'http://todo-backend-svc:2345/todos'
+const TODO_BACKEND_URL = requireEnv('TODO_BACKEND_URL')
+// Where the browser posts the form. The ingress sends this path to todo-backend.
+const TODOS_FORM_ACTION = requireEnv('TODOS_FORM_ACTION')
+// The longest todo, in characters. The browser won't take more.
+const TODO_MAX_LENGTH = Number(requireEnv('TODO_MAX_LENGTH'))
 const imagePath = path.join(directory, 'image.jpg')
 
 fs.mkdirSync(directory, { recursive: true })
@@ -109,9 +125,9 @@ const page = (todos) => `<!DOCTYPE html>
   <body>
     <h1>The project App</h1>
     <img src="/image" alt="A random picture from Lorem Picsum" width="600">
-    <form action="/todos" method="POST">
-      <!-- maxlength stops the browser from taking more than 140 characters -->
-      <input type="text" name="todo" maxlength="140" required placeholder="A todo, 140 characters at most">
+    <form action="${escapeHtml(TODOS_FORM_ACTION)}" method="POST">
+      <!-- maxlength stops the browser from taking more than TODO_MAX_LENGTH characters -->
+      <input type="text" name="todo" maxlength="${TODO_MAX_LENGTH}" required placeholder="A todo, ${TODO_MAX_LENGTH} characters at most">
       <button type="submit">Create todo</button>
     </form>
     ${

@@ -1,4 +1,4 @@
-// Todo backend, exercise 2.2
+// Todo backend, exercise 2.6
 // GET /todos answers with the list of todos as JSON.
 // POST /todos makes a new todo. It takes JSON ({"content": "..."}) or the
 // todo app's HTML form (todo=...). A form post is sent back to the page.
@@ -6,7 +6,19 @@
 const http = require('http')
 const crypto = require('crypto')
 
-const PORT = process.env.PORT || 3000
+// Every setting comes from an environment variable (exercise 2.6).
+const requireEnv = (name) => {
+  const value = process.env[name]
+  if (value === undefined || value === '') {
+    console.error(`The environment variable ${name} is missing`)
+    process.exit(1)
+  }
+  return value
+}
+
+const PORT = Number(requireEnv('PORT'))
+// Where a browser is sent after it posts the todo form.
+const TODO_APP_URL = requireEnv('TODO_APP_URL')
 
 const todos = [
   { id: crypto.randomUUID(), content: 'Learn JavaScript' },
@@ -62,7 +74,7 @@ const server = http.createServer(async (req, res) => {
       sendJson(res, 201, todo)
     } else {
       // The browser's form post: send the browser back to the todo page.
-      res.writeHead(303, { Location: '/' })
+      res.writeHead(303, { Location: TODO_APP_URL })
       res.end()
     }
     return

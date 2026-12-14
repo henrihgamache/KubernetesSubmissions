@@ -1,0 +1,18 @@
+# Settings for the project (exercise 2.6). The source code has no ports, URLs
+# or other settings of its own: todo-app and todo-backend read them all from
+# here (and PORT from their deployments).
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: todo-config
+  namespace: project
+data:
+  # todo-app
+  IMAGE_URL: https://picsum.photos/1200
+  IMAGE_MAX_AGE_SECONDS: "600"
+  FILES_DIR: /usr/src/app/files
+  TODO_BACKEND_URL: http://todo-backend-svc:2345/todos
+  TODOS_FORM_ACTION: /todos
+  TODO_MAX_LENGTH: "140" # longest todo, in characters
+  # todo-backend: where a browser goes after it posts the form
+  TODO_APP_URL: /

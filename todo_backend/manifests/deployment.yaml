@@ -15,9 +15,14 @@ spec:
     spec:
       containers:
         - name: todo-backend
-          image: henrihgamache/todo-backend:2.2
+          image: henrihgamache/todo-backend:2.6
           env:
             - name: PORT
               value: "3000"
+            - name: TODO_APP_URL
+              valueFrom:
+                configMapKeyRef:
+                  name: todo-config
+                  key: TODO_APP_URL
           ports:
             - containerPort: 3000
