@@ -1,0 +1,22 @@
+# Exercise 4.7: Log output as one Kustomize app, so ArgoCD can deploy it from git
+# (argocd/log-output-app.yaml). The GitHub Action .github/workflows/log-output.yaml
+# changes the two images below after every push that changes the app's code.
+# Ping-pong (a Rollout with its own database) is still applied by hand.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: exercises
+resources:
+  - manifests/configmap.yaml
+  - manifests/deployment.yaml
+  - manifests/service.yaml
+  - manifests/gateway.yaml
+  - manifests/httproute.yaml
+# The deployment says PROJECT/LOG-OUTPUT-WRITER and PROJECT/LOG-OUTPUT-READER; Kustomize
+# swaps in these images. After the first run of the workflow the tag is a commit's id.
+images:
+  - name: PROJECT/LOG-OUTPUT-WRITER
+    newName: henrihgamache/log-output-writer
+    newTag: "1.10"
+  - name: PROJECT/LOG-OUTPUT-READER
+    newName: henrihgamache/log-output-reader
+    newTag: "4.1"

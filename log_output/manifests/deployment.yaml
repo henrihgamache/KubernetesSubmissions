@@ -27,7 +27,7 @@ spec:
                 path: information.txt
       containers:
         - name: log-output-writer
-          image: henrihgamache/log-output-writer:1.10
+          image: PROJECT/LOG-OUTPUT-WRITER # the real image is set in log_output/kustomization.yaml (4.7)
           env:
             - name: FILES_DIR
               value: /usr/src/app/files
@@ -35,7 +35,7 @@ spec:
             - name: shared-files
               mountPath: /usr/src/app/files
         - name: log-output-reader
-          image: henrihgamache/log-output-reader:4.1
+          image: PROJECT/LOG-OUTPUT-READER
           env:
             - name: PORT
               value: "3000"

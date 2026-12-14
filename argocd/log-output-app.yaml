@@ -1,0 +1,25 @@
+# Exercise 4.7: ArgoCD keeps the namespace exercises the same as log_output/ in the main
+# branch on GitHub: every few minutes it compares them and applies what changed.
+# prune removes what was deleted from git; selfHeal undoes changes made by hand.
+#   kubectl apply -n argocd -f argocd/log-output-app.yaml
+# The repository must be public, or ArgoCD needs a way to read it.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: log-output
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/henrihgamache/KubernetesSubmissions
+    targetRevision: main
+    path: log_output
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: exercises
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true

@@ -16,6 +16,8 @@ Secrets are kept encrypted with [SOPS](https://github.com/getsops/sops) and age 
 - `monitoring/`: Helm value files for Prometheus, Loki, Alloy and Grafana (from 2.10 on), and Prometheus queries (from 4.3 on)
 - `kustomization.yaml`: the whole course project as one Kustomize app (from 3.5 on): `kubectl apply -k .`
 - `namespaces/`: the namespaces `exercises` (Log output, ping-pong) and `project` (the course project)
+- `argocd/`: ArgoCD Applications that deploy from this repo (from 4.7 on)
+- `.github/workflows/`: GitHub Actions that build the images and commit their new tags for ArgoCD (from 4.7 on)
 - `gke/github-workflows/`: the GitHub Actions from 3.6 to 3.8 that deployed the course project to GKE. From 4.1 on they are kept here, outside `.github/workflows/`, so they no longer run (the GKE cluster is gone)
 - `k3d/`: the script that makes the local k3d cluster with Envoy Gateway, used from chapter 5 on
 - `images/`: pictures for this README (from 3.12 on)
@@ -83,6 +85,13 @@ goes to the chat service once. `MODE` picks the format: `generic` (`{"user": "bo
 `discord`, `slack` or `log`. The webhook address is in the encrypted Secret
 `todo_broadcaster/secrets/webhook-secret.enc.yaml`. If NATS is down the todos still work; the
 message is only lost.
+
+### GitOps for Log output (4.7)
+
+A push to main that changes `log_output/reader` or `log_output/writer` runs
+`.github/workflows/log-output.yaml`: it builds both images, pushes them to Docker Hub tagged with the
+commit id, sets those tags in `log_output/kustomization.yaml` and commits it. ArgoCD
+(`argocd/log-output-app.yaml`) follows `log_output/` on main and updates the cluster by itself.
 
 ## Google Kubernetes Engine (chapter 4)
 

@@ -18,12 +18,13 @@ cd "$(dirname "$0")/.."
 refs="$(
   {
     grep -rhoE "image: *${DOCKERHUB_USER}/[a-z0-9-]+:[A-Za-z0-9._-]+" --include='*.yaml' . | sed 's/image: *//'
-    if [ -f kustomization.yaml ]; then
+    # Every kustomization.yaml (from 4.7 on there are several, like log_output/ and environments/).
+    find . -path ./.git -prune -o -name kustomization.yaml -type f -print | while IFS= read -r file; do
       awk -v user="$DOCKERHUB_USER/" '
         /newName:/ { name = $2 }
         /newTag:/  { tag = $2; gsub(/"/, "", tag); if (index(name, user) == 1) print name ":" tag }
-      ' kustomization.yaml
-    fi
+      ' "$file"
+    done
   } | sort -u
 )"
 
