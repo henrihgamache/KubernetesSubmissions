@@ -131,5 +131,6 @@ Cloud SQL's backups, upgrades and failover are usually worth its price.
 - [3.8](https://github.com/henrihgamache/KubernetesSubmissions/tree/3.8/.github/workflows) The project, step 17 (deleting a branch deletes its environment: `delete-environment.yaml`)
 - [3.9](https://github.com/henrihgamache/KubernetesSubmissions/tree/3.9#dbaas-vs-diy) DBaaS vs DIY (the comparison is below)
 - [3.10](https://github.com/henrihgamache/KubernetesSubmissions/tree/3.10/todo_backend/backup) The project, step 18 (daily database backup to Cloud Storage)
+- [3.11](https://github.com/henrihgamache/KubernetesSubmissions/tree/3.11) The project, step 19 (resource requests and limits in every container of the project)
 
 Release for each exercise: `https://github.com/henrihgamache/KubernetesSubmissions/releases/tag/<exercise>`

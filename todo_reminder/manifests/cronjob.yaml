@@ -19,6 +19,14 @@ spec:
             - name: todo-reminder
               # Kustomize puts the real image here (see images: in kustomization.yaml).
               image: PROJECT/TODO-REMINDER
+              # Exercise 3.11: one short Node.js run an hour.
+              resources:
+                requests:
+                  cpu: 10m
+                  memory: 64Mi
+                limits:
+                  cpu: 100m
+                  memory: 128Mi
               env:
                 - name: WIKIPEDIA_RANDOM_URL
                   valueFrom:

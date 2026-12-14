@@ -38,6 +38,15 @@ spec:
           ports:
             - containerPort: 5432
               name: postgres
+          # Exercise 3.11: an idle Postgres with this small database uses about 30 MiB;
+          # the limit leaves room for its 128 MB shared buffer and for the daily backup reading every table.
+          resources:
+            requests:
+              cpu: 50m
+              memory: 128Mi
+            limits:
+              cpu: 500m
+              memory: 512Mi
           env:
             # The password comes from the Secret (secrets/db-secret.enc.yaml, decrypted with sops).
             - name: POSTGRES_PASSWORD

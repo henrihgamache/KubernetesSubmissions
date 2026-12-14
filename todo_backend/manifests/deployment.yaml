@@ -32,3 +32,11 @@ spec:
                   key: POSTGRES_PASSWORD
           ports:
             - containerPort: 3000
+          # Exercise 3.11: a small Node.js server uses about 55 MiB and almost no CPU when idle.
+          resources:
+            requests:
+              cpu: 10m
+              memory: 64Mi
+            limits:
+              cpu: 200m
+              memory: 128Mi

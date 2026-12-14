@@ -45,6 +45,14 @@ spec:
                     secretKeyRef:
                       name: todo-db-secret
                       key: POSTGRES_PASSWORD
+              # Exercise 3.11: pg_dump and gzip of a small database.
+              resources:
+                requests:
+                  cpu: 50m
+                  memory: 64Mi
+                limits:
+                  cpu: 500m
+                  memory: 256Mi
               command: ["bash", "-c"]
               args:
                 - |
@@ -58,6 +66,14 @@ spec:
           containers:
             - name: upload
               image: gcr.io/google.com/cloudsdktool/google-cloud-cli:slim
+              # Exercise 3.11: the gcloud tool (Python) needs more memory than the apps.
+              resources:
+                requests:
+                  cpu: 50m
+                  memory: 128Mi
+                limits:
+                  cpu: 500m
+                  memory: 512Mi
               env:
                 # TODO: your bucket's name (gke/setup-backup-bucket.sh prints it).
                 - name: BACKUP_BUCKET
