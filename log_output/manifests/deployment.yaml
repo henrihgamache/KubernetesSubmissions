@@ -12,11 +12,29 @@ spec:
       labels:
         app: log-output
     spec:
+      volumes:
+        # An emptyDir lives as long as the pod. Both containers mount it,
+        # so the reader sees the file the writer writes.
+        - name: shared-files
+          emptyDir: {}
       containers:
-        - name: log-output
-          image: henrihgamache/log-output:1.7
+        - name: log-output-writer
+          image: henrihgamache/log-output-writer:1.10
+          env:
+            - name: FILES_DIR
+              value: /usr/src/app/files
+          volumeMounts:
+            - name: shared-files
+              mountPath: /usr/src/app/files
+        - name: log-output-reader
+          image: henrihgamache/log-output-reader:1.10
           env:
             - name: PORT
               value: "3000"
+            - name: FILES_DIR
+              value: /usr/src/app/files
           ports:
             - containerPort: 3000
+          volumeMounts:
+            - name: shared-files
+              mountPath: /usr/src/app/files
