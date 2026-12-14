@@ -1,22 +1,28 @@
-# Exercise 4.8: GitOps for the course project. A push to main that changes the project's
-# code builds its four images, pushes them to Docker Hub tagged with the commit's id,
-# writes the new tags into kustomization.yaml (in the repo root) and commits that.
-# ArgoCD (argocd/project-app.yaml) sees the commit and updates the namespace project.
+# Exercises 4.8 and 4.9: GitOps for the course project, with two environments.
+# - A push to main that changes the project's code: the images are built, pushed to
+#   Docker Hub tagged with the commit's id, and their tags are written into
+#   environments/staging/kustomization.yaml. ArgoCD then updates the namespace staging.
+# - A pushed tag (any tag, like 4.9): the same, but into environments/production, so
+#   ArgoCD updates the namespace production. The commit goes to main.
+# Nothing here touches the cluster.
 #
-# Needs the same as log-output.yaml: the secrets DOCKERHUB_USERNAME and DOCKERHUB_TOKEN,
-# and "Read and write permissions" for workflows in the repository's settings.
+# Needs: the repository secrets DOCKERHUB_USERNAME and DOCKERHUB_TOKEN, and "Read and
+# write permissions" for workflows in the repository's settings (Settings > Actions > General).
 name: Release the project
 
 on:
   push:
     branches:
       - main
+    # Paths are checked for pushes to main only; every pushed tag runs the workflow.
     paths:
       - 'todo_app/**'
       - 'todo_backend/**'
       - 'todo_reminder/**'
       - 'todo_broadcaster/**'
       - '.github/workflows/project.yaml'
+    tags:
+      - '*'
 
 permissions:
   contents: write
@@ -27,10 +33,9 @@ concurrency:
 
 jobs:
   build-publish:
-    name: Build, publish and commit the new images
+    name: Build and publish
     runs-on: ubuntu-latest
     strategy:
-      # One job per image; the commit is made once, in the next job.
       matrix:
         app: [todo-app, todo-backend, todo-reminder, todo-broadcaster]
     steps:
@@ -55,10 +60,17 @@ jobs:
     name: Commit the new image tags
     needs: build-publish
     runs-on: ubuntu-latest
+    env:
+      # A tag goes to production, a push to main to staging.
+      ENVIRONMENT: ${{ github.ref_type == 'tag' && 'production' || 'staging' }}
     steps:
+      # For a tag the commit still goes to main, so check out main, not the tag.
       - uses: actions/checkout@v6
+        with:
+          ref: main
       - uses: imranismail/setup-kustomize@v3
-      - name: Use the new images
+      - name: Use the new images in ${{ env.ENVIRONMENT }}
+        working-directory: environments/${{ env.ENVIRONMENT }}
         run: |
           for app in todo-app todo-backend todo-reminder todo-broadcaster; do
             placeholder="PROJECT/$(echo "$app" | tr 'a-z' 'A-Z')"   # todo-app -> PROJECT/TODO-APP
@@ -66,6 +78,6 @@ jobs:
           done
       - uses: EndBug/add-and-commit@v10
         with:
-          add: kustomization.yaml
-          message: New project version released ${{ github.sha }}
+          add: environments/${{ env.ENVIRONMENT }}/kustomization.yaml
+          message: New ${{ env.ENVIRONMENT }} version released ${{ github.sha }} (${{ github.ref_name }})
           pull: --rebase --autostash

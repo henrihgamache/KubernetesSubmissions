@@ -8,12 +8,14 @@
 #
 # Usage: PROJECT_ID=<project-id> ./gke/setup-backup-bucket.sh
 # Optional: BACKUP_BUCKET (default <project-id>-todo-backups; bucket names are global),
-#           REGION (default europe-north1), NEW_KEY=1 to replace an existing key.
+#           REGION (default europe-north1), NEW_KEY=1 to replace an existing key,
+#           NAMESPACE (default project; production from exercise 4.9 on).
 set -euo pipefail
 
 : "${PROJECT_ID:?Set PROJECT_ID to your Google Cloud project id}"
 BACKUP_BUCKET="${BACKUP_BUCKET:-$PROJECT_ID-todo-backups}"
 REGION="${REGION:-europe-north1}"
+NAMESPACE="${NAMESPACE:-project}"
 SA_NAME=todo-backup-sa
 SA="$SA_NAME@$PROJECT_ID.iam.gserviceaccount.com"
 
@@ -42,18 +44,18 @@ gcloud storage buckets add-iam-policy-binding "gs://$BACKUP_BUCKET" \
 gcloud storage buckets add-iam-policy-binding "gs://$BACKUP_BUCKET" \
   --member="serviceAccount:$SA" --role=roles/storage.objectViewer >/dev/null
 
-if kubectl get secret storage-sa-key -n project >/dev/null 2>&1 && [ "${NEW_KEY:-0}" != 1 ]; then
-  echo "The Secret storage-sa-key already exists in the namespace project; kept it (NEW_KEY=1 replaces it)."
+if kubectl get secret storage-sa-key -n "$NAMESPACE" >/dev/null 2>&1 && [ "${NEW_KEY:-0}" != 1 ]; then
+  echo "The Secret storage-sa-key already exists in the namespace $NAMESPACE; kept it (NEW_KEY=1 replaces it)."
 else
   (umask 077 && gcloud iam service-accounts keys create "$work/key.json" --iam-account="$SA")
-  kubectl create secret generic storage-sa-key -n project --from-file=key.json="$work/key.json" \
+  kubectl create secret generic storage-sa-key -n "$NAMESPACE" --from-file=key.json="$work/key.json" \
     --dry-run=client -o yaml | kubectl apply -f -
-  echo "Made the Secret storage-sa-key in the namespace project (the key file is deleted)."
+  echo "Made the Secret storage-sa-key in the namespace $NAMESPACE (the key file is deleted)."
 fi
 
 echo
 echo "Bucket: $BACKUP_BUCKET"
 echo "Put it in todo_backend/backup/cronjob.yaml (BACKUP_BUCKET), then:"
 echo "  kubectl apply -f todo_backend/backup/cronjob.yaml"
-echo "  kubectl create job --from=cronjob/todo-db-backup-cronjob todo-db-backup-now -n project"
+echo "  kubectl create job --from=cronjob/todo-db-backup-cronjob todo-db-backup-now -n "$NAMESPACE""
 echo "  gcloud storage ls gs://$BACKUP_BUCKET"

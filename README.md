@@ -14,8 +14,8 @@ Secrets are kept encrypted with [SOPS](https://github.com/getsops/sops) and age 
 - `todo_reminder/`: the hourly CronJob that adds a "Read <Wikipedia article>" todo (from 2.9 on)
 - `volumes/`: persistent volumes and claims, kept apart from the apps
 - `monitoring/`: Helm value files for Prometheus, Loki, Alloy and Grafana (from 2.10 on), and Prometheus queries (from 4.3 on)
-- `kustomization.yaml`: the whole course project as one Kustomize app (from 3.5 on): `kubectl apply -k .`
-- `namespaces/`: the namespaces `exercises` (Log output, ping-pong) and `project` (the course project)
+- `environments/`: the course project as Kustomize apps: `base`, and the environments `staging` and `production` (from 4.9 on; from 3.5 to 4.8 it was `kustomization.yaml` in the root)
+- `namespaces/`: the namespaces `exercises` (Log output, ping-pong), `project` (the course project until 4.8), and `staging` and `production` (from 4.9 on)
 - `argocd/`: ArgoCD Applications that deploy from this repo (from 4.7 on)
 - `.github/workflows/`: GitHub Actions that build the images and commit their new tags for ArgoCD (from 4.7 on)
 - `gke/github-workflows/`: the GitHub Actions from 3.6 to 3.8 that deployed the course project to GKE. From 4.1 on they are kept here, outside `.github/workflows/`, so they no longer run (the GKE cluster is gone)
@@ -98,6 +98,19 @@ commit id, sets those tags in `log_output/kustomization.yaml` and commits it. Ar
 A push to main that changes the project's code runs `.github/workflows/project.yaml`: it builds the
 four images, pushes them tagged with the commit id, sets the tags in `kustomization.yaml` and commits
 it. ArgoCD (`argocd/project-app.yaml`) follows the repo root on main and updates the namespace `project`.
+
+### Staging and production (4.9)
+
+The project runs twice, in the namespaces `staging` and `production`, each followed by its own ArgoCD
+Application (`argocd/staging-app.yaml`, `argocd/production-app.yaml`).
+
+- A push to main builds new images and writes their tags into `environments/staging`.
+- A pushed tag builds new images and writes their tags into `environments/production`.
+- In staging the broadcaster only logs its messages (`MODE=log`), and there is no database backup.
+- Production backs the database up every day (`todo_backend/backup`).
+- The Secrets are applied by hand, outside ArgoCD.
+
+Staging answers at http://localhost:8084 and production at http://localhost:8083.
 
 ## Google Kubernetes Engine (chapter 4)
 

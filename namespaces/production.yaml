@@ -1,0 +1,5 @@
+# Exercise 4.9: the course project's production environment.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: production

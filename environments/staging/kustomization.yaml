@@ -1,0 +1,39 @@
+# Exercise 4.9: the staging environment, in the namespace staging. ArgoCD applies it
+# (argocd/staging-app.yaml). Every push to main that changes the project's code gets new
+# image tags here from .github/workflows/project.yaml.
+# - the broadcaster only logs its messages (MODE log), so nothing goes to the chat
+# - the database is not backed up (no todo_backend/backup)
+# - the page answers at http://localhost:8084 (Gateway port 8081)
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: staging
+resources:
+  - ../base
+patches:
+  - target:
+      kind: ConfigMap
+      name: todo-config
+    patch: |-
+      - op: replace
+        path: /data/BROADCASTER_MODE
+        value: log
+  - target:
+      kind: Gateway
+      name: todo-gateway
+    patch: |-
+      - op: replace
+        path: /spec/listeners/0/port
+        value: 8081
+images:
+  - name: PROJECT/TODO-APP
+    newName: henrihgamache/todo-app
+    newTag: "4.5"
+  - name: PROJECT/TODO-BACKEND
+    newName: henrihgamache/todo-backend
+    newTag: "4.6"
+  - name: PROJECT/TODO-REMINDER
+    newName: henrihgamache/todo-reminder
+    newTag: "2.9"
+  - name: PROJECT/TODO-BROADCASTER
+    newName: henrihgamache/todo-broadcaster
+    newTag: "4.6"
