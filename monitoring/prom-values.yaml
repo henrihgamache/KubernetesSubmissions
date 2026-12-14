@@ -1,0 +1,7 @@
+# Prometheus: no alerting, no remote forwarding, metrics kept locally (from the course material).
+alertmanager:
+  enabled: false
+pushgateway:
+  enabled: false
+server:
+  remoteWrite: []

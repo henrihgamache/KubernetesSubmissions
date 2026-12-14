@@ -13,7 +13,7 @@ data:
   FILES_DIR: /usr/src/app/files
   TODO_BACKEND_URL: http://todo-backend-svc:2345/todos
   TODOS_FORM_ACTION: /todos
-  TODO_MAX_LENGTH: "140" # longest todo, in characters
+  TODO_MAX_LENGTH: "140" # longest todo, in characters (todo-app and, from 2.10 on, todo-backend)
   # todo-backend: where a browser goes after it posts the form
   TODO_APP_URL: /
   # todo-backend: where the database is (the password is in the todo-db-secret Secret)

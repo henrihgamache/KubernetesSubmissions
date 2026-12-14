@@ -12,6 +12,7 @@ Secrets are kept encrypted with [SOPS](https://github.com/getsops/sops) and age 
 - `todo_backend/`: the course project's todo list (from 2.2 on)
 - `todo_reminder/`: the hourly CronJob that adds a "Read <Wikipedia article>" todo (from 2.9 on)
 - `volumes/`: persistent volumes and claims, kept apart from the apps
+- `monitoring/`: Helm value files for Prometheus, Loki, Alloy and Grafana (from 2.10 on)
 - `namespaces/`: the namespaces `exercises` (Log output, ping-pong) and `project` (the course project)
 
 ## Exercises
@@ -43,5 +44,6 @@ Secrets are kept encrypted with [SOPS](https://github.com/getsops/sops) and age 
 - [2.7](https://github.com/henrihgamache/KubernetesSubmissions/tree/2.7/ping-pong) Stateful applications
 - [2.8](https://github.com/henrihgamache/KubernetesSubmissions/tree/2.8/todo_backend) The project, step 11
 - [2.9](https://github.com/henrihgamache/KubernetesSubmissions/tree/2.9/todo_reminder) The project, step 12
+- [2.10](https://github.com/henrihgamache/KubernetesSubmissions/tree/2.10/todo_backend) The project, step 13
 
 Release for each exercise: `https://github.com/henrihgamache/KubernetesSubmissions/releases/tag/<exercise>`

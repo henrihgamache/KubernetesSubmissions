@@ -1,0 +1,16 @@
+# Alloy (k8s-monitoring): reads pod logs from the nodes and sends them to Loki (from the course material).
+cluster:
+  name: my-cluster
+destinations:
+  localLoki:
+    type: loki
+    url: http://loki-gateway.monitoring.svc.cluster.local/loki/api/v1/push
+    tenantId: "1"
+podLogsViaLoki:
+  enabled: true
+  collector: alloy-singleton
+collectors:
+  alloy-singleton:
+    presets: [filesystem-log-reader]
+selfReporting:
+  enabled: false

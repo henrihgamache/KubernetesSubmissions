@@ -1,8 +1,11 @@
-// Todo backend, exercise 2.8
+// Todo backend, exercise 2.10
 // GET /todos answers with the list of todos as JSON.
 // POST /todos makes a new todo. It takes JSON ({"content": "..."}) or the
 // todo app's HTML form (todo=...). A form post is sent back to the page.
 // The todos are saved in a Postgres database.
+// Every request and every todo sent in is logged, and a todo longer than
+// TODO_MAX_LENGTH (140) characters is refused with status 400 and logged as
+// rejected, so it can be found in Grafana (Loki).
 const http = require('http')
 const { Pool } = require('pg')
 
@@ -20,6 +23,8 @@ const requireEnv = (name) => {
 const PORT = Number(requireEnv('PORT'))
 // Where a browser is sent after it posts the todo form.
 const TODO_APP_URL = requireEnv('TODO_APP_URL')
+// The longest todo, in characters (140, from the todo-config ConfigMap).
+const TODO_MAX_LENGTH = Number(requireEnv('TODO_MAX_LENGTH'))
 
 const pool = new Pool({
   host: requireEnv('PGHOST'),
@@ -69,7 +74,16 @@ const sendJson = (res, status, data) => {
   res.end(JSON.stringify(data))
 }
 
+// One log line per request when its answer is sent: method, path, status, time taken.
+const logRequest = (req, res) => {
+  const started = Date.now()
+  res.on('finish', () => {
+    console.log(`${req.method} ${req.url} ${res.statusCode} ${Date.now() - started} ms`)
+  })
+}
+
 const server = http.createServer(async (req, res) => {
+  logRequest(req, res)
   try {
     if (req.method === 'GET' && req.url === '/todos') {
       const result = await pool.query('SELECT id, content FROM todos ORDER BY id')
@@ -81,15 +95,27 @@ const server = http.createServer(async (req, res) => {
       try {
         content = parseContent(req, await readBody(req))
       } catch (error) {
+        console.log('Todo rejected: the body is not valid JSON')
         sendJson(res, 400, { error: 'The body is not valid JSON' })
         return
       }
       if (typeof content !== 'string' || content.trim() === '') {
+        console.log('Todo rejected: it has no text')
         sendJson(res, 400, { error: 'A todo needs some text' })
         return
       }
+      content = content.trim()
+      // JSON.stringify puts the todo in quotes and escapes new lines, so one todo is one log line.
+      if (content.length > TODO_MAX_LENGTH) {
+        console.log(
+          `Todo rejected: ${content.length} characters, the limit is ${TODO_MAX_LENGTH}: ${JSON.stringify(content)}`
+        )
+        sendJson(res, 400, { error: `A todo can have at most ${TODO_MAX_LENGTH} characters` })
+        return
+      }
+      console.log(`Todo received: ${JSON.stringify(content)}`)
       // $1 is a parameter: pg sends the text apart from the SQL, so a todo can't change the query.
-      const result = await pool.query('INSERT INTO todos (content) VALUES ($1) RETURNING id, content', [content.trim()])
+      const result = await pool.query('INSERT INTO todos (content) VALUES ($1) RETURNING id, content', [content])
       if (isJson(req)) {
         sendJson(res, 201, result.rows[0])
       } else {
