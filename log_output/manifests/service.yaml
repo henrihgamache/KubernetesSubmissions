@@ -1,14 +1,14 @@
-# Exercise 3.2: NodePort, because GKE's Ingress sends traffic to a port on the nodes.
+# Exercise 3.3: back to ClusterIP. GKE's Gateway sends traffic straight to the pods.
 apiVersion: v1
 kind: Service
 metadata:
   name: log-output-svc
   namespace: exercises
 spec:
-  type: NodePort
+  type: ClusterIP
   selector:
     app: log-output
   ports:
-    - port: 2345 # port of the service inside the cluster (the ingress uses it)
+    - port: 2345 # port of the service inside the cluster (the HTTPRoute uses it)
       protocol: TCP
       targetPort: 3000 # port the app listens on in the container

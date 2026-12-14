@@ -61,5 +61,6 @@ PROJECT_ID=<project-id> ./gke/delete-cluster.sh        # remove everything that 
 
 - [3.1](https://github.com/henrihgamache/KubernetesSubmissions/tree/3.1/ping-pong) Pingpong GKE
 - [3.2](https://github.com/henrihgamache/KubernetesSubmissions/tree/3.2/log_output) Back to Ingress
+- [3.3](https://github.com/henrihgamache/KubernetesSubmissions/tree/3.3/log_output) To the Gateway
 
 Release for each exercise: `https://github.com/henrihgamache/KubernetesSubmissions/releases/tag/<exercise>`

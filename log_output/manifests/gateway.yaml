@@ -1,0 +1,22 @@
+# Exercise 3.3: the Gateway API instead of an Ingress, for Log output and ping-pong.
+# The Gateway is the entry point (in GKE, a Google Cloud HTTP load balancer with a
+# public IP address, which costs money while it exists). httproute.yaml says where
+# each path goes.
+#
+# GKE: the cluster needs the Gateway API turned on (gke/create-cluster.sh does it), then
+#   kubectl get gateway -n exercises log-output-gateway   shows the address (after a few minutes).
+# k3d with Envoy Gateway instead: change gatewayClassName to eg.
+apiVersion: gateway.networking.k8s.io/v1
+kind: Gateway
+metadata:
+  name: log-output-gateway
+  namespace: exercises
+spec:
+  gatewayClassName: gke-l7-global-external-managed
+  listeners:
+    - name: http
+      protocol: HTTP
+      port: 80
+      allowedRoutes:
+        kinds:
+          - kind: HTTPRoute

@@ -1,0 +1,26 @@
+# Where the Gateway sends each request: /pingpong to ping-pong, everything else to
+# Log output. The longest matching path wins, so /pingpong never reaches Log output.
+# Ping-pong still answers at /pingpong itself (exercise 3.4 changes that).
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: log-output-route
+  namespace: exercises
+spec:
+  parentRefs:
+    - name: log-output-gateway
+  rules:
+    - matches:
+        - path:
+            type: PathPrefix
+            value: /pingpong
+      backendRefs:
+        - name: ping-pong-svc
+          port: 80
+    - matches:
+        - path:
+            type: PathPrefix
+            value: /
+      backendRefs:
+        - name: log-output-svc
+          port: 2345
