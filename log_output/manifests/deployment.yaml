@@ -17,10 +17,6 @@ spec:
         # so the reader sees the file the writer writes.
         - name: shared-files
           emptyDir: {}
-        # The persistent volume claim shared with the ping-pong app.
-        - name: shared-pv
-          persistentVolumeClaim:
-            claimName: shared-claim
       containers:
         - name: log-output-writer
           image: henrihgamache/log-output-writer:1.10
@@ -31,18 +27,17 @@ spec:
             - name: shared-files
               mountPath: /usr/src/app/files
         - name: log-output-reader
-          image: henrihgamache/log-output-reader:1.11
+          image: henrihgamache/log-output-reader:2.1
           env:
             - name: PORT
               value: "3000"
             - name: FILES_DIR
               value: /usr/src/app/files
-            - name: SHARED_DIR
-              value: /usr/src/app/shared
+            # The reader asks ping-pong for the count through its service.
+            - name: PING_PONG_URL
+              value: http://ping-pong-svc:2346/pings
           ports:
             - containerPort: 3000
           volumeMounts:
             - name: shared-files
               mountPath: /usr/src/app/files
-            - name: shared-pv
-              mountPath: /usr/src/app/shared

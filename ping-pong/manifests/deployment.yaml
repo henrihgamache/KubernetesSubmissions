@@ -12,20 +12,11 @@ spec:
       labels:
         app: ping-pong
     spec:
-      volumes:
-        - name: shared-pv
-          persistentVolumeClaim:
-            claimName: shared-claim
       containers:
         - name: ping-pong
-          image: henrihgamache/ping-pong:1.11
+          image: henrihgamache/ping-pong:2.1
           env:
             - name: PORT
               value: "3000"
-            - name: SHARED_DIR
-              value: /usr/src/app/shared
           ports:
             - containerPort: 3000
-          volumeMounts:
-            - name: shared-pv
-              mountPath: /usr/src/app/shared

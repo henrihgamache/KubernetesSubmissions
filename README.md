@@ -1,7 +1,7 @@
 # KubernetesSubmissions
 
 My exercise submissions for [DevOps with Kubernetes 2026](https://courses.mooc.fi/org/uh-cs/courses/devops-with-kubernetes-2026).
-Each exercise has its own release and tag. The apps are written in Node.js with no extra packages.
+Each exercise has its own release and tag. The apps are written in Node.js.
 
 ## Folders
 
@@ -27,5 +27,9 @@ Each exercise has its own release and tag. The apps are written in Node.js with 
 - [1.11](https://github.com/henrihgamache/KubernetesSubmissions/tree/1.11/ping-pong) Persisting data
 - [1.12](https://github.com/henrihgamache/KubernetesSubmissions/tree/1.12/todo_app) The project, step 6
 - [1.13](https://github.com/henrihgamache/KubernetesSubmissions/tree/1.13/todo_app) The project, step 7
+
+### Chapter 3
+
+- [2.1](https://github.com/henrihgamache/KubernetesSubmissions/tree/2.1/log_output) Connecting pods
 
 Release for each exercise: `https://github.com/henrihgamache/KubernetesSubmissions/releases/tag/<exercise>`
