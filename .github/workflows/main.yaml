@@ -39,7 +39,7 @@ env:
 jobs:
   build-publish-deploy:
     name: Build, Publish and Deploy
-    if: ${{ !github.event.deleted }} # deleting a branch deploys nothing
+    if: ${{ !github.event.deleted }} # deleting a branch is handled by delete-environment.yaml (3.8)
     runs-on: ubuntu-latest
     environment: GKE_PROJECT
     steps:

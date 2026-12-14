@@ -68,5 +68,6 @@ PROJECT_ID=<project-id> ./gke/delete-cluster.sh        # remove everything that 
 - [3.5](https://github.com/henrihgamache/KubernetesSubmissions/tree/3.5) The project, step 14 (Kustomize: `kustomization.yaml`)
 - [3.6](https://github.com/henrihgamache/KubernetesSubmissions/tree/3.6/.github/workflows) The project, step 15 (GitHub Actions: `.github/workflows/main.yaml`)
 - [3.7](https://github.com/henrihgamache/KubernetesSubmissions/tree/3.7/.github/workflows) The project, step 16 (an environment for each branch)
+- [3.8](https://github.com/henrihgamache/KubernetesSubmissions/tree/3.8/.github/workflows) The project, step 17 (deleting a branch deletes its environment: `delete-environment.yaml`)
 
 Release for each exercise: `https://github.com/henrihgamache/KubernetesSubmissions/releases/tag/<exercise>`

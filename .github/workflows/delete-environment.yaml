@@ -1,0 +1,57 @@
+# Exercise 3.8: deleting a branch on GitHub deletes its environment, that is the
+# namespace that main.yaml made for it (with its pods, database disk and load balancer).
+#
+# GitHub runs "delete" workflows from the default branch, so this file only works
+# once it is on main. It never touches main's namespace (project) or any namespace
+# without the label dwk-environment=branch.
+name: Delete branch environment
+
+on: delete
+
+permissions:
+  contents: read
+  id-token: write
+
+env:
+  PROJECT_ID: ${{ secrets.GKE_PROJECT }}
+  GKE_CLUSTER: dwk-cluster
+  GKE_ZONE: europe-north1-b
+  # For a delete event, github.event.ref is the deleted branch's name.
+  NAMESPACE: ${{ github.event.ref }}
+
+jobs:
+  delete-environment:
+    name: Delete the branch's namespace
+    if: github.event.ref_type == 'branch' && github.event.ref != 'main'
+    runs-on: ubuntu-latest
+    environment: GKE_PROJECT
+    steps:
+      - uses: google-github-actions/auth@v3
+        with:
+          workload_identity_provider: ${{ secrets.WORKLOAD_IDENTITY_PROVIDER }}
+          service_account: ${{ secrets.SERVICE_ACCOUNT }}
+
+      - name: Set up Cloud SDK
+        uses: google-github-actions/setup-gcloud@v3
+
+      - name: Get GKE credentials
+        uses: google-github-actions/get-gke-credentials@v3
+        with:
+          cluster_name: ${{ env.GKE_CLUSTER }}
+          project_id: ${{ env.PROJECT_ID }}
+          location: ${{ env.GKE_ZONE }}
+
+      - name: Delete the namespace
+        run: |
+          if ! kubectl get namespace "$NAMESPACE" >/dev/null 2>&1; then
+            echo "There is no namespace $NAMESPACE, so there is nothing to delete."
+            exit 0
+          fi
+          label="$(kubectl get namespace "$NAMESPACE" -o jsonpath='{.metadata.labels.dwk-environment}')"
+          if [ "$NAMESPACE" = project ] || [ "$label" != branch ]; then
+            echo "The namespace $NAMESPACE was not made for a branch, so it is kept."
+            exit 0
+          fi
+          # Waits until Google has removed the namespace's load balancer and disk.
+          kubectl delete namespace "$NAMESPACE" --timeout=10m
+          echo "Deleted the environment of the branch $NAMESPACE."
