@@ -1,0 +1,12 @@
+# The todo app's request for storage. It binds to image-pv.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: image-claim
+spec:
+  storageClassName: image-pv
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 1Gi

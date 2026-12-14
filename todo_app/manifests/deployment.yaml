@@ -12,11 +12,22 @@ spec:
       labels:
         app: todo-app
     spec:
+      volumes:
+        - name: image-storage
+          persistentVolumeClaim:
+            claimName: image-claim
       containers:
         - name: todo-app
-          image: henrihgamache/todo-app:1.5
+          image: henrihgamache/todo-app:1.12
           env:
             - name: PORT
               value: "3000"
+            - name: FILES_DIR
+              value: /usr/src/app/files
+            - name: IMAGE_MAX_AGE_SECONDS
+              value: "600"
           ports:
             - containerPort: 3000
+          volumeMounts:
+            - name: image-storage
+              mountPath: /usr/src/app/files
