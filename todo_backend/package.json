@@ -1,13 +1,14 @@
 {
   "name": "todo-backend",
-  "version": "2.10.0",
+  "version": "4.6.0",
   "private": true,
-  "description": "Todo backend for the DevOps with Kubernetes project, todos saved in Postgres",
+  "description": "Todo backend for the DevOps with Kubernetes project, todos saved in Postgres, changes sent to NATS",
   "main": "app.js",
   "scripts": {
     "start": "node app.js"
   },
   "dependencies": {
+    "nats": "^2.29.3",
     "pg": "^8.23.1"
   }
 }

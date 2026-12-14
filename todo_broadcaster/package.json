@@ -1,0 +1,13 @@
+{
+  "name": "todo-broadcaster",
+  "version": "4.6.0",
+  "private": true,
+  "description": "Sends the todo backend's NATS messages on to a chat service, for the DevOps with Kubernetes project",
+  "main": "app.js",
+  "scripts": {
+    "start": "node app.js"
+  },
+  "dependencies": {
+    "nats": "^2.29.3"
+  }
+}

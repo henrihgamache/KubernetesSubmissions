@@ -1,0 +1,70 @@
+# Exercise 4.6: the broadcaster. 6 replicas share the NATS queue group "broadcaster", so each
+# message is sent to the chat service once. It needs no Service: nothing calls it.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: todo-broadcaster-dep
+  namespace: project
+spec:
+  replicas: 6
+  selector:
+    matchLabels:
+      app: todo-broadcaster
+  template:
+    metadata:
+      labels:
+        app: todo-broadcaster
+    spec:
+      containers:
+        - name: todo-broadcaster
+          # Kustomize puts the real image here (see images: in kustomization.yaml).
+          image: PROJECT/TODO-BROADCASTER
+          env:
+            - name: PORT
+              value: "3000"
+            - name: NATS_URL
+              valueFrom:
+                configMapKeyRef:
+                  name: todo-config
+                  key: NATS_URL
+            # generic, discord, slack or log (staging uses log from 4.9 on)
+            - name: MODE
+              valueFrom:
+                configMapKeyRef:
+                  name: todo-config
+                  key: BROADCASTER_MODE
+            # The namespace picks the NATS subject todos.<namespace>.
+            - name: POD_NAMESPACE
+              valueFrom:
+                fieldRef:
+                  fieldPath: metadata.namespace
+            # The chat service's webhook address, from the Secret broadcaster-secret.
+            # optional: in log mode there is no Secret.
+            - name: WEBHOOK_URL
+              valueFrom:
+                secretKeyRef:
+                  name: broadcaster-secret
+                  key: WEBHOOK_URL
+                  optional: true
+          ports:
+            - containerPort: 3000
+          readinessProbe:
+            httpGet:
+              path: /healthz
+              port: 3000
+            initialDelaySeconds: 3
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: 3000
+            initialDelaySeconds: 30
+            periodSeconds: 20
+            failureThreshold: 3
+          resources:
+            requests:
+              cpu: 5m
+              memory: 48Mi
+            limits:
+              cpu: 100m
+              memory: 96Mi

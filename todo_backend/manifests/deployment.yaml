@@ -25,6 +25,11 @@ spec:
             - name: PORT
               value: "3000"
             # The database password from the Secret.
+            # Exercise 4.6: the namespace picks the NATS subject todos.<namespace>.
+            - name: POD_NAMESPACE
+              valueFrom:
+                fieldRef:
+                  fieldPath: metadata.namespace
             - name: PGPASSWORD
               valueFrom:
                 secretKeyRef:

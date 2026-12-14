@@ -19,6 +19,7 @@ resources:
   - todo_app/manifests/gateway.yaml
   - todo_app/manifests/httproute.yaml
   - todo_reminder/manifests/cronjob.yaml
+  - todo_broadcaster/manifests/deployment.yaml
 # The deployments say PROJECT/TODO-APP and so on; Kustomize swaps in these images.
 images:
   - name: PROJECT/TODO-APP
@@ -26,7 +27,10 @@ images:
     newTag: "4.5"
   - name: PROJECT/TODO-BACKEND
     newName: henrihgamache/todo-backend
-    newTag: "4.5"
+    newTag: "4.6"
   - name: PROJECT/TODO-REMINDER
     newName: henrihgamache/todo-reminder
     newTag: "2.9"
+  - name: PROJECT/TODO-BROADCASTER
+    newName: henrihgamache/todo-broadcaster
+    newTag: "4.6"

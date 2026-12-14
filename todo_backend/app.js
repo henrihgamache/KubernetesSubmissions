@@ -1,4 +1,9 @@
-// Todo backend, exercise 4.5
+// Todo backend, exercise 4.6
+// Exercise 4.6: every new todo and every change to one is also sent to NATS, on the
+// subject todos.<namespace> (POD_NAMESPACE, so staging and production don't mix from 4.9
+// on). The broadcaster (todo_broadcaster/) passes it on to a chat service. When NATS is
+// down the backend still works; that message is only lost.
+// (Exercise 4.5 below.)
 // Exercise 4.5: every todo has a done field (false at first). PUT /todos/<id> with JSON
 // {"done": true} (or false) changes it and answers with the todo; with no body, done
 // becomes true. An unknown id answers 404.
@@ -19,6 +24,7 @@
 //   container, and the new process starts healthy again.
 const http = require('http')
 const { Pool } = require('pg')
+const { connect, JSONCodec } = require('nats')
 
 // Every setting comes from an environment variable (exercise 2.6). The database
 // settings come from the todo-config ConfigMap and the password from a Secret.
@@ -48,6 +54,42 @@ const pool = new Pool({
 })
 // A database that goes away later must not crash the app: pg reports it here.
 pool.on('error', (error) => console.error(`Database connection lost: ${error.message}`))
+
+// Exercise 4.6: where NATS is (nats://my-nats.nats:4222 from the todo-config ConfigMap)
+// and the subject the messages go to.
+const NATS_URL = requireEnv('NATS_URL')
+const NATS_SUBJECT = `todos.${process.env.POD_NAMESPACE || 'project'}`
+const jsonCodec = JSONCodec()
+let nats = null
+
+// Connects to NATS in the background. With waitOnFirstConnect and no limit on tries, the
+// nats package keeps trying until NATS is there, and reconnects if it goes away later.
+const connectToNats = async () => {
+  try {
+    nats = await connect({ servers: NATS_URL, waitOnFirstConnect: true, maxReconnectAttempts: -1 })
+    console.log(`Connected to NATS at ${NATS_URL}, sending to ${NATS_SUBJECT}`)
+    nats.closed().then(() => {
+      console.error('The NATS connection was closed')
+      nats = null
+    })
+  } catch (error) {
+    console.error(`Could not connect to NATS: ${error.message}`)
+  }
+}
+
+// Sends one message about a todo. A missing NATS connection loses the message but
+// never stops the request.
+const publishTodo = (action, todo) => {
+  if (!nats || nats.isClosed()) {
+    console.error(`NATS is not connected, the message about todo ${todo.id} was not sent`)
+    return
+  }
+  try {
+    nats.publish(NATS_SUBJECT, jsonCodec.encode({ action, todo }))
+  } catch (error) {
+    console.error(`Could not send to NATS: ${error.message}`)
+  }
+}
 
 // Exercise 4.2: false after the break button is pressed, until the container restarts.
 let isHealthy = true
@@ -180,6 +222,7 @@ const server = http.createServer(async (req, res) => {
       console.log(`Todo received: ${JSON.stringify(content)}`)
       // $1 is a parameter: pg sends the text apart from the SQL, so a todo can't change the query.
       const result = await pool.query('INSERT INTO todos (content) VALUES ($1) RETURNING id, content, done', [content])
+      publishTodo('created', result.rows[0])
       if (isJson(req)) {
         sendJson(res, 201, result.rows[0])
       } else {
@@ -218,6 +261,7 @@ const server = http.createServer(async (req, res) => {
         return
       }
       console.log(`Todo ${match[1]} marked ${done ? 'done' : 'not done'}`)
+      publishTodo('updated', result.rows[0])
       sendJson(res, 200, result.rows[0])
       return
     }
@@ -235,5 +279,14 @@ server.listen(PORT, () => {
   console.log(`Server started in port ${PORT}`)
 })
 setUpDatabase()
+connectToNats()
 
-process.on('SIGTERM', () => server.close(() => pool.end().then(() => process.exit(0))))
+process.on('SIGTERM', () =>
+  server.close(async () => {
+    if (nats) {
+      await nats.drain().catch(() => {})
+    }
+    await pool.end()
+    process.exit(0)
+  })
+)

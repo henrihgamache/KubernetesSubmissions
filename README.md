@@ -10,6 +10,7 @@ Secrets are kept encrypted with [SOPS](https://github.com/getsops/sops) and age 
 - `ping-pong/`: the ping-pong app
 - `todo_app/`: the course project's page and picture
 - `todo_backend/`: the course project's todo list (from 2.2 on); `todo_backend/backup/` has the daily database backup (from 3.10 on)
+- `todo_broadcaster/`: sends a chat message for every new or changed todo, from NATS (from 4.6 on)
 - `todo_reminder/`: the hourly CronJob that adds a "Read <Wikipedia article>" todo (from 2.9 on)
 - `volumes/`: persistent volumes and claims, kept apart from the apps
 - `monitoring/`: Helm value files for Prometheus, Loki, Alloy and Grafana (from 2.10 on), and Prometheus queries (from 4.3 on)
@@ -73,6 +74,15 @@ stopped and the old version comes back. With the limit set very low (0.0001) no 
 
 Every todo has a `done` field. `PUT /todos/<id>` with `{"done": true}` marks it done. The page shows
 two lists, and each todo that is not done has a "Mark as done" button.
+
+### The broadcaster (4.6)
+
+todo-backend sends a NATS message (subject `todos.<namespace>`) for every new todo and every change.
+todo-broadcaster listens in the queue group `broadcaster`, so with 6 replicas each message still
+goes to the chat service once. `MODE` picks the format: `generic` (`{"user": "bot", "message": ...}`),
+`discord`, `slack` or `log`. The webhook address is in the encrypted Secret
+`todo_broadcaster/secrets/webhook-secret.enc.yaml`. If NATS is down the todos still work; the
+message is only lost.
 
 ## Google Kubernetes Engine (chapter 4)
 
