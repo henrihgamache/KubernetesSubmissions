@@ -15,6 +15,7 @@ Secrets are kept encrypted with [SOPS](https://github.com/getsops/sops) and age 
 - `monitoring/`: Helm value files for Prometheus, Loki, Alloy and Grafana (from 2.10 on)
 - `kustomization.yaml`: the whole course project as one Kustomize app (from 3.5 on): `kubectl apply -k .`
 - `namespaces/`: the namespaces `exercises` (Log output, ping-pong) and `project` (the course project)
+- `.github/workflows/`: GitHub Actions that build and deploy the course project to GKE (from 3.6 on)
 - `gke/`: scripts to create and delete the Google Kubernetes Engine cluster and to build images that run on it (from 3.1 on)
 
 ## Google Kubernetes Engine (chapter 4)
@@ -65,5 +66,6 @@ PROJECT_ID=<project-id> ./gke/delete-cluster.sh        # remove everything that 
 - [3.3](https://github.com/henrihgamache/KubernetesSubmissions/tree/3.3/log_output) To the Gateway
 - [3.4](https://github.com/henrihgamache/KubernetesSubmissions/tree/3.4/ping-pong) Rewritten routing
 - [3.5](https://github.com/henrihgamache/KubernetesSubmissions/tree/3.5) The project, step 14 (Kustomize: `kustomization.yaml`)
+- [3.6](https://github.com/henrihgamache/KubernetesSubmissions/tree/3.6/.github/workflows) The project, step 15 (GitHub Actions: `.github/workflows/main.yaml`)
 
 Release for each exercise: `https://github.com/henrihgamache/KubernetesSubmissions/releases/tag/<exercise>`

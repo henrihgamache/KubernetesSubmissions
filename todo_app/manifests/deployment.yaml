@@ -5,6 +5,12 @@ metadata:
   namespace: project
 spec:
   replicas: 1
+  # Exercise 3.6: the picture's disk (ReadWriteOnce) can be attached to one node at a
+  # time. The default RollingUpdate starts the new pod before stopping the old one, so a
+  # new pod on another node could wait for the disk forever. Recreate stops the old
+  # pod first (the page is down for a few seconds during a deploy).
+  strategy:
+    type: Recreate
   selector:
     matchLabels:
       app: todo-app
