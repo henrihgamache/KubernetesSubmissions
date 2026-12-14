@@ -12,7 +12,7 @@ Secrets are kept encrypted with [SOPS](https://github.com/getsops/sops) and age 
 - `todo_backend/`: the course project's todo list (from 2.2 on); `todo_backend/backup/` has the daily database backup (from 3.10 on)
 - `todo_reminder/`: the hourly CronJob that adds a "Read <Wikipedia article>" todo (from 2.9 on)
 - `volumes/`: persistent volumes and claims, kept apart from the apps
-- `monitoring/`: Helm value files for Prometheus, Loki, Alloy and Grafana (from 2.10 on)
+- `monitoring/`: Helm value files for Prometheus, Loki, Alloy and Grafana (from 2.10 on), and Prometheus queries (from 4.3 on)
 - `kustomization.yaml`: the whole course project as one Kustomize app (from 3.5 on): `kubectl apply -k .`
 - `namespaces/`: the namespaces `exercises` (Log output, ping-pong) and `project` (the course project)
 - `gke/github-workflows/`: the GitHub Actions from 3.6 to 3.8 that deployed the course project to GKE. From 4.1 on they are kept here, outside `.github/workflows/`, so they no longer run (the GKE cluster is gone)
@@ -47,6 +47,14 @@ Applying the database StatefulSet makes them 1/1 and 2/2 by themselves.
   `isHealthy = false`, answers 500 to everything, and `/healthz` answers 500. After three failed
   liveness checks Kubernetes restarts the container, and the app works again.
 - todo-app: both probes ask its own `/healthz`.
+
+### Prometheus (4.3)
+
+The number of pods made by StatefulSets in the `prometheus` namespace (more in `monitoring/queries.md`):
+
+```promql
+count(kube_pod_info{namespace="prometheus", created_by_kind="StatefulSet"})
+```
 
 ## Google Kubernetes Engine (chapter 4)
 
