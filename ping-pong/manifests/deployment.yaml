@@ -15,9 +15,23 @@ spec:
     spec:
       containers:
         - name: ping-pong
-          image: henrihgamache/ping-pong:2.1
+          image: henrihgamache/ping-pong:2.7
           env:
             - name: PORT
               value: "3000"
+            # Where the database is. The pg package reads these PG* variables itself.
+            - name: PGHOST
+              value: ping-pong-db-svc
+            - name: PGPORT
+              value: "5432"
+            - name: PGUSER
+              value: postgres
+            - name: PGDATABASE
+              value: postgres
+            - name: PGPASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: ping-pong-db-secret
+                  key: POSTGRES_PASSWORD
           ports:
             - containerPort: 3000

@@ -1,0 +1,6 @@
+# Plain (decrypted) Secrets never go into git. Only the sops-encrypted *.enc.yaml files do.
+*secret.yaml
+!*.enc.yaml
+*.secret-template.yaml
+key.txt
+node_modules

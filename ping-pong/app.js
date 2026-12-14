@@ -1,31 +1,63 @@
-// Ping-pong, exercise 2.1
+// Ping-pong, exercise 2.7
 // GET /pingpong answers "pong N" and adds 1 to N after each answer.
-// GET /pings answers with N alone, so the Log output app can ask for it over HTTP.
-// N is kept in memory for now (exercise 2.7 moves it to a database).
+// GET /pings answers with N alone, for the Log output app.
+// N is saved in a Postgres database, so it survives restarts.
+// The pg package reads the connection settings from the standard variables
+// PGHOST, PGPORT, PGUSER, PGPASSWORD and PGDATABASE (set in the deployment).
 const http = require('http')
+const { Pool } = require('pg')
 
 const PORT = process.env.PORT || 3000
 
-let counter = 0
+const pool = new Pool()
 
-const server = http.createServer((req, res) => {
-  if (req.method === 'GET' && req.url === '/pingpong') {
-    res.writeHead(200, { 'Content-Type': 'text/plain; charset=utf-8' })
-    res.end(`pong ${counter}\n`)
-    counter += 1
-    return
+// Makes the table and its one row if they don't exist yet. The database may
+// still be starting when this pod starts, so it tries again every 3 seconds.
+const setUpDatabase = async () => {
+  for (;;) {
+    try {
+      await pool.query('CREATE TABLE IF NOT EXISTS pingpong (id INTEGER PRIMARY KEY, counter INTEGER NOT NULL)')
+      await pool.query('INSERT INTO pingpong (id, counter) VALUES (1, 0) ON CONFLICT (id) DO NOTHING')
+      console.log('Connected to the database')
+      return
+    } catch (error) {
+      console.error(`Database not ready (${error.message}), trying again in 3 seconds`)
+      await new Promise((resolve) => setTimeout(resolve, 3000))
+    }
   }
-  if (req.method === 'GET' && req.url === '/pings') {
-    res.writeHead(200, { 'Content-Type': 'application/json' })
-    res.end(JSON.stringify({ pings: counter }))
-    return
+}
+
+const sendText = (res, status, text) => {
+  res.writeHead(status, { 'Content-Type': 'text/plain; charset=utf-8' })
+  res.end(text)
+}
+
+const server = http.createServer(async (req, res) => {
+  try {
+    if (req.method === 'GET' && req.url === '/pingpong') {
+      // One statement adds 1 and returns the new value, so two requests at the
+      // same time can never get the same number.
+      const result = await pool.query('UPDATE pingpong SET counter = counter + 1 WHERE id = 1 RETURNING counter')
+      sendText(res, 200, `pong ${result.rows[0].counter - 1}\n`)
+      return
+    }
+    if (req.method === 'GET' && req.url === '/pings') {
+      const result = await pool.query('SELECT counter FROM pingpong WHERE id = 1')
+      res.writeHead(200, { 'Content-Type': 'application/json' })
+      res.end(JSON.stringify({ pings: result.rows[0].counter }))
+      return
+    }
+    sendText(res, 404, 'Not found\n')
+  } catch (error) {
+    console.error(error.message)
+    sendText(res, 500, 'Database error\n')
   }
-  res.writeHead(404, { 'Content-Type': 'text/plain' })
-  res.end('Not found\n')
 })
 
-server.listen(PORT, () => {
-  console.log(`Server started in port ${PORT}`)
+setUpDatabase().then(() => {
+  server.listen(PORT, () => {
+    console.log(`Server started in port ${PORT}`)
+  })
 })
 
-process.on('SIGTERM', () => server.close(() => process.exit(0)))
+process.on('SIGTERM', () => server.close(() => pool.end().then(() => process.exit(0))))

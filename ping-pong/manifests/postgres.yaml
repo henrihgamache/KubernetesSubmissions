@@ -1,0 +1,60 @@
+# Postgres for the ping-pong counter (exercise 2.7): a headless Service and a
+# StatefulSet with one replica. The pod is always called ping-pong-db-stset-0 and
+# keeps its own disk (a claim made from volumeClaimTemplates by k3s' local-path).
+apiVersion: v1
+kind: Service
+metadata:
+  name: ping-pong-db-svc
+  namespace: exercises
+  labels:
+    app: ping-pong-db
+spec:
+  clusterIP: None # headless: the name points straight at the database pod
+  selector:
+    app: ping-pong-db
+  ports:
+    - port: 5432
+      name: postgres
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: ping-pong-db-stset
+  namespace: exercises
+spec:
+  serviceName: ping-pong-db-svc
+  replicas: 1
+  selector:
+    matchLabels:
+      app: ping-pong-db
+  template:
+    metadata:
+      labels:
+        app: ping-pong-db
+    spec:
+      containers:
+        - name: postgres
+          image: postgres:18.0
+          ports:
+            - containerPort: 5432
+              name: postgres
+          env:
+            # The password comes from the Secret (secrets/db-secret.enc.yaml, decrypted with sops).
+            - name: POSTGRES_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: ping-pong-db-secret
+                  key: POSTGRES_PASSWORD
+          volumeMounts:
+            # Postgres 18 images keep their data under /var/lib/postgresql.
+            - name: data
+              mountPath: /var/lib/postgresql
+  volumeClaimTemplates:
+    - metadata:
+        name: data
+      spec:
+        accessModes: ["ReadWriteOnce"]
+        storageClassName: local-path
+        resources:
+          requests:
+            storage: 100Mi

@@ -2,6 +2,7 @@
 
 My exercise submissions for [DevOps with Kubernetes 2026](https://courses.mooc.fi/org/uh-cs/courses/devops-with-kubernetes-2026).
 Each exercise has its own release and tag. The apps are written in Node.js.
+Secrets are kept encrypted with [SOPS](https://github.com/getsops/sops) and age (`*.enc.yaml`); the age private key is never in this repo.
 
 ## Folders
 
@@ -38,5 +39,6 @@ Each exercise has its own release and tag. The apps are written in Node.js.
 - [2.4](https://github.com/henrihgamache/KubernetesSubmissions/tree/2.4/todo_app) The project, step 9
 - [2.5](https://github.com/henrihgamache/KubernetesSubmissions/tree/2.5/log_output) Documentation and ConfigMaps
 - [2.6](https://github.com/henrihgamache/KubernetesSubmissions/tree/2.6/todo_app) The project, step 10
+- [2.7](https://github.com/henrihgamache/KubernetesSubmissions/tree/2.7/ping-pong) Stateful applications
 
 Release for each exercise: `https://github.com/henrihgamache/KubernetesSubmissions/releases/tag/<exercise>`
