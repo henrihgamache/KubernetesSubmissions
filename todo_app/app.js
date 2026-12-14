@@ -1,6 +1,8 @@
-// Todo app (the course project), exercise 1.13
+// Todo app (the course project), exercise 2.2
 // Answers GET / with an HTML page that shows a random picture from Lorem Picsum,
-// a field and a button for a new todo, and a list of todos.
+// a field and a button for a new todo, and the list of todos, which it gets
+// from the todo-backend service. The form posts new todos to /todos, which
+// the ingress sends to todo-backend.
 // The picture is saved on a persistent volume and kept for 10 minutes, so a
 // restart or a crash doesn't fetch a new one.
 const fs = require('fs')
@@ -12,6 +14,8 @@ const IMAGE_URL = process.env.IMAGE_URL || 'https://picsum.photos/1200'
 // How long one picture is shown, in seconds. 600 seconds is 10 minutes.
 const IMAGE_MAX_AGE_SECONDS = Number(process.env.IMAGE_MAX_AGE_SECONDS || 600)
 const directory = process.env.FILES_DIR || path.join(__dirname, 'files')
+// Where todo-backend answers inside the cluster (see todo_backend/manifests/service.yaml).
+const TODO_BACKEND_URL = process.env.TODO_BACKEND_URL || 'http://todo-backend-svc:2345/todos'
 const imagePath = path.join(directory, 'image.jpg')
 
 fs.mkdirSync(directory, { recursive: true })
@@ -73,8 +77,20 @@ const sendImage = async (res) => {
   fs.createReadStream(imagePath).pipe(res)
 }
 
-// Hardcoded for now. Later exercises will store real todos.
-const todos = ['Set up the k3d cluster', 'Read chapter 3 of the course', 'Water the plants']
+// Asks todo-backend for the list. If it can't be reached, the page still shows,
+// with a note instead of the list.
+const fetchTodos = async () => {
+  try {
+    const response = await fetch(TODO_BACKEND_URL, { signal: AbortSignal.timeout(3000) })
+    if (!response.ok) {
+      throw new Error(`todo-backend answered with status ${response.status}`)
+    }
+    return await response.json()
+  } catch (error) {
+    console.error(`Could not get the todos: ${error.message}`)
+    return null
+  }
+}
 
 // Makes text safe to put inside HTML, so a todo like "<b>" shows as text.
 const escapeHtml = (text) =>
@@ -84,7 +100,7 @@ const escapeHtml = (text) =>
     .replaceAll('>', '&gt;')
     .replaceAll('"', '&quot;')
 
-const page = () => `<!DOCTYPE html>
+const page = (todos) => `<!DOCTYPE html>
 <html>
   <head>
     <meta charset="utf-8">
@@ -93,23 +109,28 @@ const page = () => `<!DOCTYPE html>
   <body>
     <h1>The project App</h1>
     <img src="/image" alt="A random picture from Lorem Picsum" width="600">
-    <form onsubmit="event.preventDefault()">
+    <form action="/todos" method="POST">
       <!-- maxlength stops the browser from taking more than 140 characters -->
       <input type="text" name="todo" maxlength="140" required placeholder="A todo, 140 characters at most">
       <button type="submit">Create todo</button>
     </form>
-    <ul>
-      ${todos.map((todo) => `<li>${escapeHtml(todo)}</li>`).join('\n      ')}
-    </ul>
+    ${
+      todos === null
+        ? '<p>The todos could not be loaded right now.</p>'
+        : `<ul>
+      ${todos.map((todo) => `<li>${escapeHtml(todo.content)}</li>`).join('\n      ')}
+    </ul>`
+    }
     <p>DevOps with Kubernetes 2026</p>
   </body>
 </html>
 `
 
-const server = http.createServer((req, res) => {
+const server = http.createServer(async (req, res) => {
   if (req.method === 'GET' && req.url === '/') {
+    const todos = await fetchTodos()
     res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' })
-    res.end(page())
+    res.end(page(todos))
     return
   }
   if (req.method === 'GET' && req.url === '/image') {

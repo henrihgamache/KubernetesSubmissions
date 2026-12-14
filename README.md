@@ -7,7 +7,8 @@ Each exercise has its own release and tag. The apps are written in Node.js.
 
 - `log_output/`: the Log output app (from 1.10 on, a writer and a reader container in one pod)
 - `ping-pong/`: the ping-pong app
-- `todo_app/`: the course project
+- `todo_app/`: the course project's page and picture
+- `todo_backend/`: the course project's todo list (from 2.2 on)
 - `volumes/`: persistent volumes and claims, kept apart from the apps
 
 ## Exercises
@@ -31,5 +32,6 @@ Each exercise has its own release and tag. The apps are written in Node.js.
 ### Chapter 3
 
 - [2.1](https://github.com/henrihgamache/KubernetesSubmissions/tree/2.1/log_output) Connecting pods
+- [2.2](https://github.com/henrihgamache/KubernetesSubmissions/tree/2.2/todo_backend) The project, step 8
 
 Release for each exercise: `https://github.com/henrihgamache/KubernetesSubmissions/releases/tag/<exercise>`

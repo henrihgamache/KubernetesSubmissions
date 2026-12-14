@@ -18,7 +18,7 @@ spec:
             claimName: image-claim
       containers:
         - name: todo-app
-          image: henrihgamache/todo-app:1.13
+          image: henrihgamache/todo-app:2.2
           env:
             - name: PORT
               value: "3000"
@@ -26,6 +26,8 @@ spec:
               value: /usr/src/app/files
             - name: IMAGE_MAX_AGE_SECONDS
               value: "600"
+            - name: TODO_BACKEND_URL
+              value: http://todo-backend-svc:2345/todos
           ports:
             - containerPort: 3000
           volumeMounts:

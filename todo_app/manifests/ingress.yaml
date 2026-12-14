@@ -1,3 +1,5 @@
+# The page and the picture go to todo-app. A browser's form post to /todos goes
+# straight to todo-backend. The longer path wins, so /todos never reaches todo-app.
 apiVersion: networking.k8s.io/v1
 kind: Ingress
 metadata:
@@ -11,5 +13,12 @@ spec:
             backend:
               service:
                 name: todo-app-svc
+                port:
+                  number: 2345
+          - path: /todos
+            pathType: Prefix
+            backend:
+              service:
+                name: todo-backend-svc
                 port:
                   number: 2345
