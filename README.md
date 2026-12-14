@@ -28,6 +28,66 @@ DOCKERHUB_USER=<user> ./gke/build-push-images.sh       # images for x86 nodes as
 PROJECT_ID=<project-id> ./gke/delete-cluster.sh        # remove everything that costs money
 ```
 
+## DBaaS vs DIY
+
+How the project's Postgres could run in Google Cloud: as a managed database
+(DBaaS, Google Cloud SQL), or as we do it now (DIY: our own Postgres StatefulSet
+with a PersistentVolumeClaim that GKE turns into a persistent disk).
+
+### Google Cloud SQL (DBaaS)
+
+Pros
+- Setting up is a form or one `gcloud sql instances create` command. Google installs,
+  configures and secures Postgres; there are no StatefulSets, volumes or images to write.
+- Maintenance is Google's: minor version upgrades and security patches are applied in a
+  maintenance window you choose, and a dead machine is replaced for you.
+- Backups are built in: automatic daily backups and point-in-time recovery are switched on
+  with a checkbox, kept for a set number of days, and restored with one command or a click.
+- High availability (a standby in another zone with automatic failover), read replicas,
+  storage that grows by itself, and monitoring dashboards are all ready to switch on.
+
+Cons
+- It costs more. The instance is billed by the hour whether it is used or not, on top of
+  its storage and backups, and high availability doubles the instance cost. For a small
+  course project it is much more than a pod on nodes we already pay for.
+- Connecting from GKE is extra work: the Cloud SQL Auth Proxy (a sidecar) or a private IP,
+  an IAM service account, and credentials for the app.
+- Less control: only the Postgres versions, extensions and settings Google supports, and
+  maintenance restarts happen on Google's schedule.
+- Lock-in: the setup, backups and access are specific to Google Cloud, so moving to another
+  cloud or to k3d means doing them again.
+- Making a new instance takes several minutes, so short-lived copies (like one database per
+  branch, exercise 3.7) are slow and expensive.
+
+### Our own Postgres in Kubernetes (DIY)
+
+Pros
+- Cheap: it runs on the nodes we already pay for, plus a small persistent disk.
+- The same YAML works everywhere (k3d on a laptop, GKE, another cloud), and lives in git
+  with the rest of the project, so Kustomize and the GitHub workflow deploy it too.
+- Full control over the Postgres version, settings and extensions.
+- A new database for every branch environment is just another StatefulSet in another
+  namespace, made in seconds.
+
+Cons
+- More setup work: a StatefulSet, a headless Service, a volume claim template, the
+  password Secret (with SOPS), and knowing which data folder to mount.
+- All maintenance is ours: upgrading Postgres (a major version needs a dump and restore),
+  watching disk space, and fixing it when the pod or its disk has trouble.
+- No high availability: one pod with one disk in one zone. If the node goes down, the
+  database is down until the pod starts again elsewhere; replication would need an
+  operator such as CloudNativePG.
+- Backups are ours to build and test: a CronJob running `pg_dump` and copying the file to
+  Cloud Storage (exercise 3.10), deleting old backups, and restoring by hand with `psql`.
+  There is no point-in-time recovery, so the changes since the last dump can be lost.
+  Persistent disk snapshots are another option, but they have to be set up as well.
+
+### Summary
+
+For this course project the DIY Postgres is the better fit: it is far cheaper and works the
+same in k3d and GKE. For a real service where losing data or being down costs money,
+Cloud SQL's backups, upgrades and failover are usually worth its price.
+
 ## Exercises
 
 ### Chapter 2
@@ -69,5 +129,6 @@ PROJECT_ID=<project-id> ./gke/delete-cluster.sh        # remove everything that 
 - [3.6](https://github.com/henrihgamache/KubernetesSubmissions/tree/3.6/.github/workflows) The project, step 15 (GitHub Actions: `.github/workflows/main.yaml`)
 - [3.7](https://github.com/henrihgamache/KubernetesSubmissions/tree/3.7/.github/workflows) The project, step 16 (an environment for each branch)
 - [3.8](https://github.com/henrihgamache/KubernetesSubmissions/tree/3.8/.github/workflows) The project, step 17 (deleting a branch deletes its environment: `delete-environment.yaml`)
+- [3.9](https://github.com/henrihgamache/KubernetesSubmissions/tree/3.9#dbaas-vs-diy) DBaaS vs DIY (the comparison is below)
 
 Release for each exercise: `https://github.com/henrihgamache/KubernetesSubmissions/releases/tag/<exercise>`
