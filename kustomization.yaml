@@ -1,4 +1,6 @@
 # Exercise 3.5: the course project (everything in the project namespace) as one app.
+# From 4.8 on ArgoCD applies it (argocd/project-app.yaml), and .github/workflows/project.yaml
+# changes the images below after every push to main that changes the project's code.
 #   kubectl kustomize .    shows the finished YAML without applying it
 #   kubectl apply -k .     applies it
 # Before the first apply, make the namespace and the database password Secret

@@ -1,0 +1,71 @@
+# Exercise 4.8: GitOps for the course project. A push to main that changes the project's
+# code builds its four images, pushes them to Docker Hub tagged with the commit's id,
+# writes the new tags into kustomization.yaml (in the repo root) and commits that.
+# ArgoCD (argocd/project-app.yaml) sees the commit and updates the namespace project.
+#
+# Needs the same as log-output.yaml: the secrets DOCKERHUB_USERNAME and DOCKERHUB_TOKEN,
+# and "Read and write permissions" for workflows in the repository's settings.
+name: Release the project
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - 'todo_app/**'
+      - 'todo_backend/**'
+      - 'todo_reminder/**'
+      - 'todo_broadcaster/**'
+      - '.github/workflows/project.yaml'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: gitops-commit
+  cancel-in-progress: false
+
+jobs:
+  build-publish:
+    name: Build, publish and commit the new images
+    runs-on: ubuntu-latest
+    strategy:
+      # One job per image; the commit is made once, in the next job.
+      matrix:
+        app: [todo-app, todo-backend, todo-reminder, todo-broadcaster]
+    steps:
+      - uses: actions/checkout@v6
+      - uses: docker/setup-qemu-action@v3
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/login-action@v4
+        with:
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+      - name: Find the app's folder
+        id: folder
+        run: echo "dir=$(echo '${{ matrix.app }}' | tr '-' '_')" >> "$GITHUB_OUTPUT" # todo-app is built from todo_app/
+      - uses: docker/build-push-action@v6
+        with:
+          context: ${{ steps.folder.outputs.dir }}
+          platforms: linux/amd64,linux/arm64
+          push: true
+          tags: ${{ secrets.DOCKERHUB_USERNAME }}/${{ matrix.app }}:${{ github.sha }}
+
+  commit:
+    name: Commit the new image tags
+    needs: build-publish
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: imranismail/setup-kustomize@v3
+      - name: Use the new images
+        run: |
+          for app in todo-app todo-backend todo-reminder todo-broadcaster; do
+            placeholder="PROJECT/$(echo "$app" | tr 'a-z' 'A-Z')"   # todo-app -> PROJECT/TODO-APP
+            kustomize edit set image "$placeholder=${{ secrets.DOCKERHUB_USERNAME }}/$app:${{ github.sha }}"
+          done
+      - uses: EndBug/add-and-commit@v10
+        with:
+          add: kustomization.yaml
+          message: New project version released ${{ github.sha }}
+          pull: --rebase --autostash

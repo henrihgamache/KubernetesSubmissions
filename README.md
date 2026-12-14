@@ -93,6 +93,12 @@ A push to main that changes `log_output/reader` or `log_output/writer` runs
 commit id, sets those tags in `log_output/kustomization.yaml` and commits it. ArgoCD
 (`argocd/log-output-app.yaml`) follows `log_output/` on main and updates the cluster by itself.
 
+### GitOps for the project (4.8)
+
+A push to main that changes the project's code runs `.github/workflows/project.yaml`: it builds the
+four images, pushes them tagged with the commit id, sets the tags in `kustomization.yaml` and commits
+it. ArgoCD (`argocd/project-app.yaml`) follows the repo root on main and updates the namespace `project`.
+
 ## Google Kubernetes Engine (chapter 4)
 
 The cluster costs money while it exists, so it is made and deleted with scripts:
