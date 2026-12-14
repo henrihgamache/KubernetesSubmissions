@@ -1,0 +1,11 @@
+# Settings for Log output (exercise 2.5). The reader gets information.txt as a
+# file through a volume, and MESSAGE as an environment variable.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: log-output-config
+  namespace: exercises
+data:
+  information.txt: |
+    this text is from file
+  MESSAGE: hello world

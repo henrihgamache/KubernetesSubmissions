@@ -1,5 +1,6 @@
-// Log output reader, exercise 2.1
-// Answers GET / with the newest line of the file that the writer container writes,
+// Log output reader, exercise 2.5
+// Answers GET / with the text of information.txt and the MESSAGE variable (both
+// from a ConfigMap), the newest line of the file that the writer container writes,
 // and the ping-pong count, which it asks the ping-pong app for over HTTP.
 const fs = require('fs')
 const http = require('http')
@@ -10,6 +11,17 @@ const directory = process.env.FILES_DIR || path.join(__dirname, 'files')
 // The ping-pong service's address inside the cluster (see ping-pong/manifests/service.yaml).
 const PING_PONG_URL = process.env.PING_PONG_URL || 'http://ping-pong-svc:2346/pings'
 const logPath = path.join(directory, 'log.txt')
+// information.txt from the ConfigMap, mounted as a file.
+const INFORMATION_FILE = process.env.INFORMATION_FILE || path.join(__dirname, 'config', 'information.txt')
+const MESSAGE = process.env.MESSAGE
+
+const informationText = () => {
+  try {
+    return fs.readFileSync(INFORMATION_FILE, 'utf8').trim()
+  } catch (error) {
+    return 'information.txt not found'
+  }
+}
 
 const newestLine = () => {
   try {
@@ -35,7 +47,12 @@ const server = http.createServer(async (req, res) => {
   if (req.method === 'GET' && req.url === '/') {
     const count = await pingPongs()
     res.writeHead(200, { 'Content-Type': 'text/plain; charset=utf-8' })
-    res.end(`${newestLine()}.\nPing / Pongs: ${count}\n`)
+    res.end(
+      `file content: ${informationText()}\n` +
+        `env variable: MESSAGE=${MESSAGE}\n` +
+        `${newestLine()}.\n` +
+        `Ping / Pongs: ${count}\n`
+    )
     return
   }
   res.writeHead(404, { 'Content-Type': 'text/plain' })
