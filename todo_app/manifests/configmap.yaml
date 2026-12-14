@@ -21,3 +21,5 @@ data:
   PGPORT: "5432"
   PGUSER: postgres
   PGDATABASE: postgres
+  # todo-reminder (the hourly CronJob from 2.9): answers with a redirect to a random article
+  WIKIPEDIA_RANDOM_URL: https://en.wikipedia.org/wiki/Special:Random

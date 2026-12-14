@@ -1,0 +1,31 @@
+# Adds a "Read <random Wikipedia article>" todo every hour (exercise 2.9).
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: todo-reminder-cronjob
+  namespace: project
+spec:
+  schedule: "0 * * * *" # minute 0 of every hour
+  concurrencyPolicy: Forbid # never two at once
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      backoffLimit: 2 # try at most 2 more times if it fails
+      template:
+        spec:
+          restartPolicy: Never
+          containers:
+            - name: todo-reminder
+              image: henrihgamache/todo-reminder:2.9
+              env:
+                - name: WIKIPEDIA_RANDOM_URL
+                  valueFrom:
+                    configMapKeyRef:
+                      name: todo-config
+                      key: WIKIPEDIA_RANDOM_URL
+                - name: TODO_BACKEND_URL
+                  valueFrom:
+                    configMapKeyRef:
+                      name: todo-config
+                      key: TODO_BACKEND_URL
