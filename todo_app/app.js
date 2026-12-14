@@ -1,5 +1,6 @@
-// Todo app (the course project), exercise 1.12
-// Answers GET / with an HTML page that shows a random picture from Lorem Picsum.
+// Todo app (the course project), exercise 1.13
+// Answers GET / with an HTML page that shows a random picture from Lorem Picsum,
+// a field and a button for a new todo, and a list of todos.
 // The picture is saved on a persistent volume and kept for 10 minutes, so a
 // restart or a crash doesn't fetch a new one.
 const fs = require('fs')
@@ -72,7 +73,18 @@ const sendImage = async (res) => {
   fs.createReadStream(imagePath).pipe(res)
 }
 
-const page = `<!DOCTYPE html>
+// Hardcoded for now. Later exercises will store real todos.
+const todos = ['Set up the k3d cluster', 'Read chapter 3 of the course', 'Water the plants']
+
+// Makes text safe to put inside HTML, so a todo like "<b>" shows as text.
+const escapeHtml = (text) =>
+  text
+    .replaceAll('&', '&amp;')
+    .replaceAll('<', '&lt;')
+    .replaceAll('>', '&gt;')
+    .replaceAll('"', '&quot;')
+
+const page = () => `<!DOCTYPE html>
 <html>
   <head>
     <meta charset="utf-8">
@@ -81,6 +93,14 @@ const page = `<!DOCTYPE html>
   <body>
     <h1>The project App</h1>
     <img src="/image" alt="A random picture from Lorem Picsum" width="600">
+    <form onsubmit="event.preventDefault()">
+      <!-- maxlength stops the browser from taking more than 140 characters -->
+      <input type="text" name="todo" maxlength="140" required placeholder="A todo, 140 characters at most">
+      <button type="submit">Create todo</button>
+    </form>
+    <ul>
+      ${todos.map((todo) => `<li>${escapeHtml(todo)}</li>`).join('\n      ')}
+    </ul>
     <p>DevOps with Kubernetes 2026</p>
   </body>
 </html>
@@ -89,7 +109,7 @@ const page = `<!DOCTYPE html>
 const server = http.createServer((req, res) => {
   if (req.method === 'GET' && req.url === '/') {
     res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' })
-    res.end(page)
+    res.end(page())
     return
   }
   if (req.method === 'GET' && req.url === '/image') {
