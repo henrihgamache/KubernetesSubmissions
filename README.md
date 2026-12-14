@@ -35,5 +35,6 @@ Each exercise has its own release and tag. The apps are written in Node.js.
 - [2.1](https://github.com/henrihgamache/KubernetesSubmissions/tree/2.1/log_output) Connecting pods
 - [2.2](https://github.com/henrihgamache/KubernetesSubmissions/tree/2.2/todo_backend) The project, step 8
 - [2.3](https://github.com/henrihgamache/KubernetesSubmissions/tree/2.3/log_output) Keep them separated
+- [2.4](https://github.com/henrihgamache/KubernetesSubmissions/tree/2.4/todo_app) The project, step 9
 
 Release for each exercise: `https://github.com/henrihgamache/KubernetesSubmissions/releases/tag/<exercise>`

@@ -1,0 +1,5 @@
+# Namespace for everything in the course project, from exercise 2.4 on.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: project

@@ -1,8 +1,9 @@
-# The todo app's request for storage. It binds to image-pv.
+# The todo app's request for storage, in the project namespace. It binds to image-pv.
 apiVersion: v1
 kind: PersistentVolumeClaim
 metadata:
   name: image-claim
+  namespace: project
 spec:
   storageClassName: image-pv
   accessModes:
