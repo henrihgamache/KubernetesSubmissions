@@ -1,0 +1,80 @@
+# Exercise 3.10: once a day, dump the todo database with pg_dump and save the file
+# in a Google Cloud Storage bucket.
+#
+# Not part of kustomization.yaml on purpose: only main's environment (namespace
+# project) is backed up, and it needs the Secret storage-sa-key, which is made from
+# the command line (gke/setup-backup-bucket.sh) and is never stored in git or GitHub.
+#   kubectl apply -f todo_backend/backup/cronjob.yaml
+#   kubectl create job --from=cronjob/todo-db-backup-cronjob todo-db-backup-now -n project   # run it now
+#
+# Two steps in one pod: the init container (postgres image, which has pg_dump) writes
+# the dump to a shared emptyDir, then the main container (Google Cloud CLI image)
+# uploads it with the storage service account's key.
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: todo-db-backup-cronjob
+  namespace: project
+spec:
+  schedule: "0 3 * * *" # every day at 03:00 (UTC, the cluster's time zone)
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      backoffLimit: 2
+      template:
+        spec:
+          restartPolicy: Never
+          volumes:
+            - name: backup
+              emptyDir: {}
+            - name: storage-key
+              secret:
+                secretName: storage-sa-key
+          initContainers:
+            - name: dump
+              image: postgres:18.0 # pg_dump must be the same major version as the server
+              # PGHOST, PGPORT, PGUSER and PGDATABASE from todo-config; pg_dump reads them itself.
+              envFrom:
+                - configMapRef:
+                    name: todo-config
+              env:
+                - name: PGPASSWORD
+                  valueFrom:
+                    secretKeyRef:
+                      name: todo-db-secret
+                      key: POSTGRES_PASSWORD
+              command: ["bash", "-c"]
+              args:
+                - |
+                  set -euo pipefail
+                  file="/backup/todo-$(date -u +%Y-%m-%dT%H-%M-%SZ).sql.gz"
+                  pg_dump --no-owner | gzip > "$file"
+                  ls -l /backup
+              volumeMounts:
+                - name: backup
+                  mountPath: /backup
+          containers:
+            - name: upload
+              image: gcr.io/google.com/cloudsdktool/google-cloud-cli:slim
+              env:
+                # TODO: your bucket's name (gke/setup-backup-bucket.sh prints it).
+                - name: BACKUP_BUCKET
+                  value: <backup-bucket-name>
+              command: ["bash", "-c"]
+              args:
+                - |
+                  set -euo pipefail
+                  gcloud auth activate-service-account --key-file=/secrets/key.json
+                  for file in /backup/*.sql.gz; do
+                    gcloud storage cp "$file" "gs://$BACKUP_BUCKET/$(basename "$file")"
+                    echo "Saved gs://$BACKUP_BUCKET/$(basename "$file")"
+                  done
+              volumeMounts:
+                - name: backup
+                  mountPath: /backup
+                  readOnly: true
+                - name: storage-key
+                  mountPath: /secrets
+                  readOnly: true

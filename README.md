@@ -9,7 +9,7 @@ Secrets are kept encrypted with [SOPS](https://github.com/getsops/sops) and age 
 - `log_output/`: the Log output app (from 1.10 on, a writer and a reader container in one pod)
 - `ping-pong/`: the ping-pong app
 - `todo_app/`: the course project's page and picture
-- `todo_backend/`: the course project's todo list (from 2.2 on)
+- `todo_backend/`: the course project's todo list (from 2.2 on); `todo_backend/backup/` has the daily database backup (from 3.10 on)
 - `todo_reminder/`: the hourly CronJob that adds a "Read <Wikipedia article>" todo (from 2.9 on)
 - `volumes/`: persistent volumes and claims, kept apart from the apps
 - `monitoring/`: Helm value files for Prometheus, Loki, Alloy and Grafana (from 2.10 on)
@@ -130,5 +130,6 @@ Cloud SQL's backups, upgrades and failover are usually worth its price.
 - [3.7](https://github.com/henrihgamache/KubernetesSubmissions/tree/3.7/.github/workflows) The project, step 16 (an environment for each branch)
 - [3.8](https://github.com/henrihgamache/KubernetesSubmissions/tree/3.8/.github/workflows) The project, step 17 (deleting a branch deletes its environment: `delete-environment.yaml`)
 - [3.9](https://github.com/henrihgamache/KubernetesSubmissions/tree/3.9#dbaas-vs-diy) DBaaS vs DIY (the comparison is below)
+- [3.10](https://github.com/henrihgamache/KubernetesSubmissions/tree/3.10/todo_backend/backup) The project, step 18 (daily database backup to Cloud Storage)
 
 Release for each exercise: `https://github.com/henrihgamache/KubernetesSubmissions/releases/tag/<exercise>`
