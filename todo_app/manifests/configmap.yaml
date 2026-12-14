@@ -1,4 +1,4 @@
-# Settings for the project (exercise 2.6). The source code has no ports, URLs
+# Settings for the project (exercise 2.6, database settings from 2.8). The source code has no ports, URLs
 # or other settings of its own: todo-app and todo-backend read them all from
 # here (and PORT from their deployments).
 apiVersion: v1
@@ -16,3 +16,8 @@ data:
   TODO_MAX_LENGTH: "140" # longest todo, in characters
   # todo-backend: where a browser goes after it posts the form
   TODO_APP_URL: /
+  # todo-backend: where the database is (the password is in the todo-db-secret Secret)
+  PGHOST: todo-db-svc
+  PGPORT: "5432"
+  PGUSER: postgres
+  PGDATABASE: postgres

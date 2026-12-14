@@ -40,5 +40,6 @@ Secrets are kept encrypted with [SOPS](https://github.com/getsops/sops) and age 
 - [2.5](https://github.com/henrihgamache/KubernetesSubmissions/tree/2.5/log_output) Documentation and ConfigMaps
 - [2.6](https://github.com/henrihgamache/KubernetesSubmissions/tree/2.6/todo_app) The project, step 10
 - [2.7](https://github.com/henrihgamache/KubernetesSubmissions/tree/2.7/ping-pong) Stateful applications
+- [2.8](https://github.com/henrihgamache/KubernetesSubmissions/tree/2.8/todo_backend) The project, step 11
 
 Release for each exercise: `https://github.com/henrihgamache/KubernetesSubmissions/releases/tag/<exercise>`

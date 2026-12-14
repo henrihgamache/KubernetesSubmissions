@@ -15,14 +15,19 @@ spec:
     spec:
       containers:
         - name: todo-backend
-          image: henrihgamache/todo-backend:2.6
+          image: henrihgamache/todo-backend:2.8
+          # Settings from the todo-config ConfigMap (TODO_APP_URL and the PG* database settings).
+          envFrom:
+            - configMapRef:
+                name: todo-config
           env:
             - name: PORT
               value: "3000"
-            - name: TODO_APP_URL
+            # The database password from the Secret.
+            - name: PGPASSWORD
               valueFrom:
-                configMapKeyRef:
-                  name: todo-config
-                  key: TODO_APP_URL
+                secretKeyRef:
+                  name: todo-db-secret
+                  key: POSTGRES_PASSWORD
           ports:
             - containerPort: 3000
