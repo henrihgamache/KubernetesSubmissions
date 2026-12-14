@@ -43,7 +43,7 @@ spec:
               value: /usr/src/app/files
             # The reader asks ping-pong for the count through its service.
             - name: PING_PONG_URL
-              value: http://ping-pong-svc:2346/pings
+              value: http://ping-pong-svc/pings
             - name: INFORMATION_FILE
               value: /usr/src/app/config/information.txt
             # MESSAGE comes from the ConfigMap.

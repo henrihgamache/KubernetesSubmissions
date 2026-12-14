@@ -4,3 +4,5 @@
 *.secret-template.yaml
 key.txt
 node_modules
+# Google Cloud service account keys (from 3.10 on) never go into git either.
+key.json

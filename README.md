@@ -14,6 +14,17 @@ Secrets are kept encrypted with [SOPS](https://github.com/getsops/sops) and age 
 - `volumes/`: persistent volumes and claims, kept apart from the apps
 - `monitoring/`: Helm value files for Prometheus, Loki, Alloy and Grafana (from 2.10 on)
 - `namespaces/`: the namespaces `exercises` (Log output, ping-pong) and `project` (the course project)
+- `gke/`: scripts to create and delete the Google Kubernetes Engine cluster and to build images that run on it (from 3.1 on)
+
+## Google Kubernetes Engine (chapter 4)
+
+The cluster costs money while it exists, so it is made and deleted with scripts:
+
+```sh
+PROJECT_ID=<project-id> ./gke/create-cluster.sh        # make the cluster, point kubectl at it
+DOCKERHUB_USER=<user> ./gke/build-push-images.sh       # images for x86 nodes as well as Apple Silicon
+PROJECT_ID=<project-id> ./gke/delete-cluster.sh        # remove everything that costs money
+```
 
 ## Exercises
 
@@ -45,5 +56,9 @@ Secrets are kept encrypted with [SOPS](https://github.com/getsops/sops) and age 
 - [2.8](https://github.com/henrihgamache/KubernetesSubmissions/tree/2.8/todo_backend) The project, step 11
 - [2.9](https://github.com/henrihgamache/KubernetesSubmissions/tree/2.9/todo_reminder) The project, step 12
 - [2.10](https://github.com/henrihgamache/KubernetesSubmissions/tree/2.10/todo_backend) The project, step 13
+
+### Chapter 4
+
+- [3.1](https://github.com/henrihgamache/KubernetesSubmissions/tree/3.1/ping-pong) Pingpong GKE
 
 Release for each exercise: `https://github.com/henrihgamache/KubernetesSubmissions/releases/tag/<exercise>`
