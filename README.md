@@ -69,6 +69,11 @@ scalar(sum(rate(container_cpu_usage_seconds_total{namespace="exercises", contain
 If the CPU use of all containers in the namespace reaches the limit (0.2 cores), the update is
 stopped and the old version comes back. With the limit set very low (0.0001) no update gets through.
 
+### Done todos (4.5)
+
+Every todo has a `done` field. `PUT /todos/<id>` with `{"done": true}` marks it done. The page shows
+two lists, and each todo that is not done has a "Mark as done" button.
+
 ## Google Kubernetes Engine (chapter 4)
 
 The cluster costs money while it exists, so it is made and deleted with scripts:

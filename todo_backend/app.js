@@ -1,4 +1,8 @@
-// Todo backend, exercise 4.2
+// Todo backend, exercise 4.5
+// Exercise 4.5: every todo has a done field (false at first). PUT /todos/<id> with JSON
+// {"done": true} (or false) changes it and answers with the todo; with no body, done
+// becomes true. An unknown id answers 404.
+// (Exercise 4.2 below.)
 // GET /todos answers with the list of todos as JSON.
 // POST /todos makes a new todo. It takes JSON ({"content": "..."}) or the
 // todo app's HTML form (todo=...). A form post is sent back to the page.
@@ -59,6 +63,8 @@ const setUpDatabase = async () => {
         content TEXT NOT NULL,
         created_at TIMESTAMPTZ NOT NULL DEFAULT now()
       )`)
+      // Exercise 4.5: the done column, added to a table that already has todos in it.
+      await pool.query('ALTER TABLE todos ADD COLUMN IF NOT EXISTS done BOOLEAN NOT NULL DEFAULT false')
       databaseReady = true
       console.log('Connected to the database')
       return
@@ -144,7 +150,7 @@ const server = http.createServer(async (req, res) => {
   }
   try {
     if (req.method === 'GET' && req.url === '/todos') {
-      const result = await pool.query('SELECT id, content FROM todos ORDER BY id')
+      const result = await pool.query('SELECT id, content, done FROM todos ORDER BY id')
       sendJson(res, 200, result.rows)
       return
     }
@@ -173,7 +179,7 @@ const server = http.createServer(async (req, res) => {
       }
       console.log(`Todo received: ${JSON.stringify(content)}`)
       // $1 is a parameter: pg sends the text apart from the SQL, so a todo can't change the query.
-      const result = await pool.query('INSERT INTO todos (content) VALUES ($1) RETURNING id, content', [content])
+      const result = await pool.query('INSERT INTO todos (content) VALUES ($1) RETURNING id, content, done', [content])
       if (isJson(req)) {
         sendJson(res, 201, result.rows[0])
       } else {
@@ -181,6 +187,38 @@ const server = http.createServer(async (req, res) => {
         res.writeHead(303, { Location: TODO_APP_URL })
         res.end()
       }
+      return
+    }
+    // Exercise 4.5: PUT /todos/<id> marks a todo done (or not done).
+    const match = req.method === 'PUT' && req.url.match(/^\/todos\/(\d+)$/)
+    if (match) {
+      let done = true
+      const body = await readBody(req)
+      if (body.trim() !== '') {
+        try {
+          const parsed = JSON.parse(body)
+          if (parsed.done !== undefined) {
+            done = parsed.done
+          }
+        } catch (error) {
+          sendJson(res, 400, { error: 'The body is not valid JSON' })
+          return
+        }
+      }
+      if (typeof done !== 'boolean') {
+        sendJson(res, 400, { error: 'done must be true or false' })
+        return
+      }
+      const result = await pool.query('UPDATE todos SET done = $1 WHERE id = $2 RETURNING id, content, done', [
+        done,
+        Number(match[1]),
+      ])
+      if (result.rows.length === 0) {
+        sendJson(res, 404, { error: `There is no todo ${match[1]}` })
+        return
+      }
+      console.log(`Todo ${match[1]} marked ${done ? 'done' : 'not done'}`)
+      sendJson(res, 200, result.rows[0])
       return
     }
     res.writeHead(404, { 'Content-Type': 'text/plain' })

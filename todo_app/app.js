@@ -1,4 +1,7 @@
-// Todo app (the course project), exercise 4.2
+// Todo app (the course project), exercise 4.5
+// Exercise 4.5: the page shows the todos in two lists, not done and done. Each todo
+// that is not done has a "Mark as done" button, which sends PUT /todos/<id> to
+// todo-backend (through the Gateway) and then reloads the page.
 // Exercise 4.2: GET /healthz answers 200 for this app's probes, and the page has a
 // "Break the app" button. It posts to /todos/break, which the Gateway sends to
 // todo-backend; the backend then answers 500 until Kubernetes restarts it.
@@ -136,10 +139,38 @@ const page = (todos) => `<!DOCTYPE html>
     ${
       todos === null
         ? '<p>The todos could not be loaded right now. If the app was just broken, it restarts by itself in a few seconds.</p>'
-        : `<ul>
-      ${todos.map((todo) => `<li>${escapeHtml(todo.content)}</li>`).join('\n      ')}
+        : `<h2>Todos</h2>
+    <ul>
+      ${todos
+        .filter((todo) => !todo.done)
+        .map(
+          (todo) =>
+            `<li>${escapeHtml(todo.content)} <button type="button" onclick="markDone(${Number(todo.id)})">Mark as done</button></li>`
+        )
+        .join('\n      ')}
+    </ul>
+    <h2>Done</h2>
+    <ul>
+      ${todos
+        .filter((todo) => todo.done)
+        .map((todo) => `<li>${escapeHtml(todo.content)}</li>`)
+        .join('\n      ')}
     </ul>`
     }
+    <script>
+      // PUT /todos/<id> goes to todo-backend; then the page is loaded again.
+      async function markDone(id) {
+        const response = await fetch(${JSON.stringify(TODOS_FORM_ACTION)} + '/' + id, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ done: true }),
+        })
+        if (!response.ok) {
+          alert('The todo could not be marked as done (status ' + response.status + ')')
+        }
+        window.location.reload()
+      }
+    </script>
     <form action="${escapeHtml(TODOS_FORM_ACTION)}/break" method="POST">
       <button type="submit">Break the app</button>
     </form>
