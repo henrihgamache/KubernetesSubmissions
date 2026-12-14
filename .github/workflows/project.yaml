@@ -1,13 +1,16 @@
-# Exercises 4.8 and 4.9: GitOps for the course project, with two environments.
+# Exercises 4.8 to 4.10: GitOps for the course project, with two environments.
+# From 4.10 on the Kubernetes configuration is in its own repository,
+# henrihgamache/KubernetesSubmissionsConfig; this repository has only the code.
 # - A push to main that changes the project's code: the images are built, pushed to
 #   Docker Hub tagged with the commit's id, and their tags are written into
-#   environments/staging/kustomization.yaml. ArgoCD then updates the namespace staging.
-# - A pushed tag (any tag, like 4.9): the same, but into environments/production, so
-#   ArgoCD updates the namespace production. The commit goes to main.
+#   environments/staging/kustomization.yaml in the configuration repository.
+#   ArgoCD then updates the namespace staging.
+# - A pushed tag (any tag, like 4.10): the same, but into environments/production.
 # Nothing here touches the cluster.
 #
-# Needs: the repository secrets DOCKERHUB_USERNAME and DOCKERHUB_TOKEN, and "Read and
-# write permissions" for workflows in the repository's settings (Settings > Actions > General).
+# Needs: the secrets DOCKERHUB_USERNAME and DOCKERHUB_TOKEN, and CONFIG_REPO_TOKEN: a
+# fine-grained personal access token that may only read and write the contents of the
+# configuration repository (see NOTES).
 name: Release the project
 
 on:
@@ -25,7 +28,7 @@ on:
       - '*'
 
 permissions:
-  contents: write
+  contents: read # this repository is only read; the commit goes to the configuration repository
 
 concurrency:
   group: gitops-commit
@@ -64,20 +67,31 @@ jobs:
       # A tag goes to production, a push to main to staging.
       ENVIRONMENT: ${{ github.ref_type == 'tag' && 'production' || 'staging' }}
     steps:
-      # For a tag the commit still goes to main, so check out main, not the tag.
-      - uses: actions/checkout@v6
+      - name: Check out the configuration repository
+        uses: actions/checkout@v6
         with:
+          repository: henrihgamache/KubernetesSubmissionsConfig
           ref: main
+          token: ${{ secrets.CONFIG_REPO_TOKEN }}
+          path: config
       - uses: imranismail/setup-kustomize@v3
       - name: Use the new images in ${{ env.ENVIRONMENT }}
-        working-directory: environments/${{ env.ENVIRONMENT }}
+        working-directory: config/environments/${{ env.ENVIRONMENT }}
         run: |
           for app in todo-app todo-backend todo-reminder todo-broadcaster; do
             placeholder="PROJECT/$(echo "$app" | tr 'a-z' 'A-Z')"   # todo-app -> PROJECT/TODO-APP
             kustomize edit set image "$placeholder=${{ secrets.DOCKERHUB_USERNAME }}/$app:${{ github.sha }}"
           done
-      - uses: EndBug/add-and-commit@v10
-        with:
-          add: environments/${{ env.ENVIRONMENT }}/kustomization.yaml
-          message: New ${{ env.ENVIRONMENT }} version released ${{ github.sha }} (${{ github.ref_name }})
-          pull: --rebase --autostash
+      - name: Commit and push to the configuration repository
+        working-directory: config
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add "environments/$ENVIRONMENT/kustomization.yaml"
+          if git diff --cached --quiet; then
+            echo "The image tags were already these; nothing to commit."
+            exit 0
+          fi
+          git commit -m "New $ENVIRONMENT version released ${{ github.sha }} (${{ github.ref_name }})"
+          git pull --rebase
+          git push

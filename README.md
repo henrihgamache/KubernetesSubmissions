@@ -9,13 +9,12 @@ Secrets are kept encrypted with [SOPS](https://github.com/getsops/sops) and age 
 - `log_output/`: the Log output app (from 1.10 on, a writer and a reader container in one pod)
 - `ping-pong/`: the ping-pong app
 - `todo_app/`: the course project's page and picture
-- `todo_backend/`: the course project's todo list (from 2.2 on); `todo_backend/backup/` has the daily database backup (from 3.10 on)
+- `todo_backend/`: the course project's todo list (from 2.2 on); the daily database backup is in the configuration repository from 4.10 on
 - `todo_broadcaster/`: sends a chat message for every new or changed todo, from NATS (from 4.6 on)
 - `todo_reminder/`: the hourly CronJob that adds a "Read <Wikipedia article>" todo (from 2.9 on)
-- `volumes/`: persistent volumes and claims, kept apart from the apps
 - `monitoring/`: Helm value files for Prometheus, Loki, Alloy and Grafana (from 2.10 on), and Prometheus queries (from 4.3 on)
-- `environments/`: the course project as Kustomize apps: `base`, and the environments `staging` and `production` (from 4.9 on; from 3.5 to 4.8 it was `kustomization.yaml` in the root)
-- `namespaces/`: the namespaces `exercises` (Log output, ping-pong), `project` (the course project until 4.8), and `staging` and `production` (from 4.9 on)
+- The course project's Kubernetes configuration (its manifests, `environments/staging` and `environments/production`, and their ArgoCD Applications) is in its own repository from 4.10 on: [henrihgamache/KubernetesSubmissionsConfig](https://github.com/henrihgamache/KubernetesSubmissionsConfig)
+- `namespaces/`: the namespaces `exercises` (Log output, ping-pong) and `project` (the course project until 4.8)
 - `argocd/`: ArgoCD Applications that deploy from this repo (from 4.7 on)
 - `.github/workflows/`: GitHub Actions that build the images and commit their new tags for ArgoCD (from 4.7 on)
 - `gke/github-workflows/`: the GitHub Actions from 3.6 to 3.8 that deployed the course project to GKE. From 4.1 on they are kept here, outside `.github/workflows/`, so they no longer run (the GKE cluster is gone)
@@ -111,6 +110,14 @@ Application (`argocd/staging-app.yaml`, `argocd/production-app.yaml`).
 - The Secrets are applied by hand, outside ArgoCD.
 
 Staging answers at http://localhost:8084 and production at http://localhost:8083.
+
+### Separate repositories for code and configuration (4.10)
+
+This repository has the code. The project's Kubernetes configuration is in
+[henrihgamache/KubernetesSubmissionsConfig](https://github.com/henrihgamache/KubernetesSubmissionsConfig), and ArgoCD
+follows that repository only. `.github/workflows/project.yaml` builds the images here, then checks
+out the configuration repository with the token `CONFIG_REPO_TOKEN` and commits the new image tags
+there: into staging for a push to main, into production for a pushed tag.
 
 ## Google Kubernetes Engine (chapter 4)
 
