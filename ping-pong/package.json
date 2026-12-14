@@ -1,6 +1,6 @@
 {
   "name": "ping-pong",
-  "version": "2.7.0",
+  "version": "4.1.0",
   "private": true,
   "description": "Ping-pong app for DevOps with Kubernetes, counter saved in Postgres",
   "main": "app.js",

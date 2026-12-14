@@ -15,9 +15,29 @@ Secrets are kept encrypted with [SOPS](https://github.com/getsops/sops) and age 
 - `monitoring/`: Helm value files for Prometheus, Loki, Alloy and Grafana (from 2.10 on)
 - `kustomization.yaml`: the whole course project as one Kustomize app (from 3.5 on): `kubectl apply -k .`
 - `namespaces/`: the namespaces `exercises` (Log output, ping-pong) and `project` (the course project)
-- `.github/workflows/`: GitHub Actions that build and deploy the course project to GKE (from 3.6 on)
+- `gke/github-workflows/`: the GitHub Actions from 3.6 to 3.8 that deployed the course project to GKE. From 4.1 on they are kept here, outside `.github/workflows/`, so they no longer run (the GKE cluster is gone)
+- `k3d/`: the script that makes the local k3d cluster with Envoy Gateway, used from chapter 5 on
 - `images/`: pictures for this README (from 3.12 on)
 - `gke/`: scripts to create and delete the Google Kubernetes Engine cluster and to build images that run on it (from 3.1 on)
+
+## Chapter 5 on k3d
+
+From exercise 4.1 on, everything runs on a k3d cluster on my own computer, which costs nothing.
+Traefik is switched off and Envoy Gateway serves the Gateway API:
+
+```sh
+./k3d/create-cluster.sh       # cluster, Envoy Gateway, namespaces
+```
+
+- Log output and ping-pong: http://localhost:8081 and http://localhost:8081/pingpong
+- The course project: http://localhost:8083
+
+### Readiness probes (4.1)
+
+Ping-pong answers `/readyz` with 200 only when its database answers (`SELECT 1`). Until then the
+pod is 0/1 READY and gets no traffic. Log output's reader container answers `/readyz` with 200 only
+when ping-pong gives it a count, so without the database the Log output pod is 1/2 READY.
+Applying the database StatefulSet makes them 1/1 and 2/2 by themselves.
 
 ## Google Kubernetes Engine (chapter 4)
 

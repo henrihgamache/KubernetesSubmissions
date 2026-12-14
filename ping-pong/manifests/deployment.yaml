@@ -15,7 +15,7 @@ spec:
     spec:
       containers:
         - name: ping-pong
-          image: henrihgamache/ping-pong:3.4
+          image: henrihgamache/ping-pong:4.1
           env:
             - name: PORT
               value: "3000"
@@ -35,3 +35,12 @@ spec:
                   key: POSTGRES_PASSWORD
           ports:
             - containerPort: 3000
+          # Exercise 4.1: the pod is READY (and gets traffic) only while /readyz answers 200,
+          # which is when the database answers.
+          readinessProbe:
+            httpGet:
+              path: /readyz
+              port: 3000
+            initialDelaySeconds: 5
+            periodSeconds: 5
+            timeoutSeconds: 3

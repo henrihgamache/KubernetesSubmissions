@@ -1,7 +1,10 @@
-// Log output reader, exercise 2.5
+// Log output reader, exercise 4.1
 // Answers GET / with the text of information.txt and the MESSAGE variable (both
 // from a ConfigMap), the newest line of the file that the writer container writes,
 // and the ping-pong count, which it asks the ping-pong app for over HTTP.
+// GET /readyz (exercise 4.1) answers 200 only when ping-pong answers with a count. The
+// readinessProbe on this container uses it, so the pod shows 1/2 READY until ping-pong
+// (and its database) works, and 2/2 after that.
 const fs = require('fs')
 const http = require('http')
 const path = require('path')
@@ -44,6 +47,13 @@ const pingPongs = async () => {
 }
 
 const server = http.createServer(async (req, res) => {
+  if (req.method === 'GET' && req.url === '/readyz') {
+    const count = await pingPongs()
+    const ready = typeof count === 'number'
+    res.writeHead(ready ? 200 : 503, { 'Content-Type': 'text/plain' })
+    res.end(ready ? 'ready\n' : 'ping-pong does not answer\n')
+    return
+  }
   if (req.method === 'GET' && req.url === '/') {
     const count = await pingPongs()
     res.writeHead(200, { 'Content-Type': 'text/plain; charset=utf-8' })

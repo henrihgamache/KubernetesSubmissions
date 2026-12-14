@@ -3,16 +3,16 @@
 # public IP address, which costs money while it exists). httproute.yaml says where
 # each path goes.
 #
-# GKE: the cluster needs the Gateway API turned on (gke/create-cluster.sh does it), then
-#   kubectl get gateway -n exercises log-output-gateway   shows the address (after a few minutes).
-# k3d with Envoy Gateway instead: change gatewayClassName to eg.
+# Chapter 5 (from 4.1 on): k3d with Envoy Gateway (k3d/create-cluster.sh installs it), so the
+# class is eg and the apps answer at http://localhost:8081 (k3d maps port 8081 to port 80).
+# Back on GKE, the class would be gke-l7-global-external-managed again.
 apiVersion: gateway.networking.k8s.io/v1
 kind: Gateway
 metadata:
   name: log-output-gateway
   namespace: exercises
 spec:
-  gatewayClassName: gke-l7-global-external-managed
+  gatewayClassName: eg
   listeners:
     - name: http
       protocol: HTTP

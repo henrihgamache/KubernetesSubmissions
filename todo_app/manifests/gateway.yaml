@@ -1,0 +1,17 @@
+# Chapter 5 (from 4.1 on): the course project on k3d. Envoy Gateway (class eg) takes the
+# place of GKE's Ingress, and the page answers at http://localhost:8083 (k3d maps port
+# 8083 to this Gateway's port 8080). Each Gateway in the cluster needs its own port.
+apiVersion: gateway.networking.k8s.io/v1
+kind: Gateway
+metadata:
+  name: todo-gateway
+  namespace: project
+spec:
+  gatewayClassName: eg
+  listeners:
+    - name: http
+      protocol: HTTP
+      port: 8080
+      allowedRoutes:
+        kinds:
+          - kind: HTTPRoute

@@ -16,7 +16,8 @@ resources:
   - todo_backend/manifests/service.yaml
   - todo_app/manifests/deployment.yaml
   - todo_app/manifests/service.yaml
-  - todo_app/manifests/ingress.yaml
+  - todo_app/manifests/gateway.yaml
+  - todo_app/manifests/httproute.yaml
   - todo_reminder/manifests/cronjob.yaml
 # The deployments say PROJECT/TODO-APP and so on; Kustomize swaps in these images.
 images:

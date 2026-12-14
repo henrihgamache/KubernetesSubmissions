@@ -35,7 +35,7 @@ spec:
             - name: shared-files
               mountPath: /usr/src/app/files
         - name: log-output-reader
-          image: henrihgamache/log-output-reader:2.5
+          image: henrihgamache/log-output-reader:4.1
           env:
             - name: PORT
               value: "3000"
@@ -54,6 +54,15 @@ spec:
                   key: MESSAGE
           ports:
             - containerPort: 3000
+          # Exercise 4.1: only this container has a probe, so the pod shows 1/2 READY while
+          # ping-pong can't give a count, and 2/2 once it can. The writer needs nothing.
+          readinessProbe:
+            httpGet:
+              path: /readyz
+              port: 3000
+            initialDelaySeconds: 5
+            periodSeconds: 5
+            timeoutSeconds: 4
           volumeMounts:
             - name: shared-files
               mountPath: /usr/src/app/files

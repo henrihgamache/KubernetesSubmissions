@@ -1,0 +1,9 @@
+# The GatewayClass "eg": every Gateway with gatewayClassName: eg is served by Envoy Gateway.
+# In k3d, each Gateway becomes a LoadBalancer Service, and k3d's load balancer sends the
+# ports given in create-cluster.sh to it.
+apiVersion: gateway.networking.k8s.io/v1
+kind: GatewayClass
+metadata:
+  name: eg
+spec:
+  controllerName: gateway.envoyproxy.io/gatewayclass-controller
