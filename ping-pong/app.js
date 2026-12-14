@@ -1,8 +1,9 @@
-// Ping-pong, exercise 3.2
-// GET /pingpong answers "pong N" and adds 1 to N after each answer.
+// Ping-pong, exercise 3.4
+// GET / answers "pong N" and adds 1 to N after each answer. The app no longer knows
+// that the outside world reaches it at /pingpong: the HTTPRoute rewrites that to /.
 // GET /pings answers with N alone, for the Log output app.
-// GET / answers 200 "ok": GKE's Ingress checks that every service answers 200 at /
-// (even though ping-pong is reached at /pingpong), and sends no traffic until it does.
+// GET /healthz answers 200 "ok" without counting. GKE's load balancer checks this path
+// (see manifests/gke/healthcheckpolicy.yaml), so its checks don't add to N.
 // N is saved in a Postgres database, so it survives restarts.
 // The pg package reads the connection settings from the standard variables
 // PGHOST, PGPORT, PGUSER, PGPASSWORD and PGDATABASE (set in the deployment).
@@ -35,12 +36,12 @@ const sendText = (res, status, text) => {
 }
 
 const server = http.createServer(async (req, res) => {
-  if (req.method === 'GET' && req.url === '/') {
+  if (req.method === 'GET' && req.url === '/healthz') {
     sendText(res, 200, 'ok\n')
     return
   }
   try {
-    if (req.method === 'GET' && req.url === '/pingpong') {
+    if (req.method === 'GET' && req.url === '/') {
       // One statement adds 1 and returns the new value, so two requests at the
       // same time can never get the same number.
       const result = await pool.query('UPDATE pingpong SET counter = counter + 1 WHERE id = 1 RETURNING counter')

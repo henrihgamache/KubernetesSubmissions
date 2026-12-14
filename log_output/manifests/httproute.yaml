@@ -1,6 +1,7 @@
 # Where the Gateway sends each request: /pingpong to ping-pong, everything else to
 # Log output. The longest matching path wins, so /pingpong never reaches Log output.
-# Ping-pong still answers at /pingpong itself (exercise 3.4 changes that).
+# Exercise 3.4: the URLRewrite filter turns /pingpong into / before the request reaches
+# ping-pong, so the app itself answers at its root path.
 apiVersion: gateway.networking.k8s.io/v1
 kind: HTTPRoute
 metadata:
@@ -14,6 +15,12 @@ spec:
         - path:
             type: PathPrefix
             value: /pingpong
+      filters:
+        - type: URLRewrite
+          urlRewrite:
+            path:
+              type: ReplacePrefixMatch
+              replacePrefixMatch: /
       backendRefs:
         - name: ping-pong-svc
           port: 80
