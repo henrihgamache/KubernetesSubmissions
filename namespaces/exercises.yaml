@@ -1,0 +1,5 @@
+# Namespace for the exercise apps (Log output and ping-pong), from exercise 2.3 on.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: exercises
