@@ -1,17 +1,14 @@
-# Exercise 3.1: a LoadBalancer service. In GKE this makes a Google Cloud load
-# balancer with its own public IP address (it costs money while it exists).
-# Open http://<EXTERNAL-IP>/pingpong once "kubectl get svc -n exercises --watch"
-# shows the address.
+# Exercise 3.2: NodePort, because GKE's Ingress sends traffic to a port on the nodes.
 apiVersion: v1
 kind: Service
 metadata:
   name: ping-pong-svc
   namespace: exercises
 spec:
-  type: LoadBalancer
+  type: NodePort
   selector:
     app: ping-pong
   ports:
-    - port: 80 # the public port, and the port inside the cluster (Log output uses it)
+    - port: 80 # port inside the cluster (Log output and the ingress use it)
       protocol: TCP
       targetPort: 3000 # port the app listens on in the container

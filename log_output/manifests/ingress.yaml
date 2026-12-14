@@ -1,5 +1,8 @@
 # One ingress for both apps: /pingpong goes to ping-pong, everything else to Log output.
 # The longer path wins, so /pingpong never reaches Log output.
+# In GKE (exercise 3.2) this makes a Google Cloud HTTP load balancer, which costs money
+# while it exists. It takes a few minutes, and answers 404 or 502 until the health checks
+# pass: "kubectl get ing -n exercises" shows the address.
 apiVersion: networking.k8s.io/v1
 kind: Ingress
 metadata:

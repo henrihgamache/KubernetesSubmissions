@@ -1,6 +1,8 @@
-// Ping-pong, exercise 2.7
+// Ping-pong, exercise 3.2
 // GET /pingpong answers "pong N" and adds 1 to N after each answer.
 // GET /pings answers with N alone, for the Log output app.
+// GET / answers 200 "ok": GKE's Ingress checks that every service answers 200 at /
+// (even though ping-pong is reached at /pingpong), and sends no traffic until it does.
 // N is saved in a Postgres database, so it survives restarts.
 // The pg package reads the connection settings from the standard variables
 // PGHOST, PGPORT, PGUSER, PGPASSWORD and PGDATABASE (set in the deployment).
@@ -33,6 +35,10 @@ const sendText = (res, status, text) => {
 }
 
 const server = http.createServer(async (req, res) => {
+  if (req.method === 'GET' && req.url === '/') {
+    sendText(res, 200, 'ok\n')
+    return
+  }
   try {
     if (req.method === 'GET' && req.url === '/pingpong') {
       // One statement adds 1 and returns the new value, so two requests at the

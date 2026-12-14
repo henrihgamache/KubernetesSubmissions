@@ -15,7 +15,7 @@ spec:
     spec:
       containers:
         - name: ping-pong
-          image: henrihgamache/ping-pong:2.7
+          image: henrihgamache/ping-pong:3.2
           env:
             - name: PORT
               value: "3000"

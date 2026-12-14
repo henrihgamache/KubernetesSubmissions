@@ -1,10 +1,11 @@
+# Exercise 3.2: NodePort, because GKE's Ingress sends traffic to a port on the nodes.
 apiVersion: v1
 kind: Service
 metadata:
   name: log-output-svc
   namespace: exercises
 spec:
-  type: ClusterIP
+  type: NodePort
   selector:
     app: log-output
   ports:
