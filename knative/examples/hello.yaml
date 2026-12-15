@@ -1,0 +1,19 @@
+# Exercise 5.6, Knative's "Deploying a Knative Service": the hello app, first revision (hello-00001).
+#   kubectl apply -f knative/examples/hello.yaml
+#   kubectl get ksvc                     # the URL column has the host name
+#   curl -H "Host: hello.default.<ip>.sslip.io" http://localhost:8086
+apiVersion: serving.knative.dev/v1
+kind: Service
+metadata:
+  name: hello
+  namespace: default
+spec:
+  template:
+    spec:
+      containers:
+        - image: ghcr.io/knative/helloworld-go:latest
+          ports:
+            - containerPort: 8080
+          env:
+            - name: TARGET
+              value: "World"

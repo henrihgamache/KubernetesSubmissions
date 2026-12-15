@@ -23,6 +23,7 @@ Secrets are kept encrypted with [SOPS](https://github.com/getsops/sops) and age 
 - `istio/`: Istio in ambient mode, Kiali, and Istio's Bookinfo sample steps (from 5.2 on)
 - `greeter/`: the greeter service that Log output shows a greeting from, in two versions (from 5.3 on)
 - `wikipedia/`: a pod that serves Wikipedia pages with an init container and a sidecar (from 5.4 on)
+- `knative/`: Knative Serving with Kourier, and Knative's getting-started examples (from 5.6 on)
 - `images/`: pictures for this README (from 3.12 on)
 - `gke/`: scripts to create and delete the Google Kubernetes Engine cluster and to build images that run on it (from 3.1 on)
 
@@ -207,6 +208,23 @@ Rancher is better than OpenShift:
 - Plain upstream Kubernetes: kubectl, Helm, Ingress and the Gateway API work as taught in this course. OpenShift adds its own Routes, ImageStreams and strict security rules that break many public images that run as root.
 - Fleet gives GitOps for many clusters out of the box.
 - OpenShift's built-in pipelines and hardened security are strong, but come with lock-in and a high price.
+
+### Knative Serving (5.6)
+
+Knative needs Kubernetes 1.34, so from chapter 6 on `k3d/create-cluster.sh` makes the cluster with
+`rancher/k3s:v1.34.1-k3s1` (on an older version Knative's pods crash, and their logs say so).
+`knative/install-knative.sh` installs Knative Serving with the Kourier network layer and Magic DNS
+(sslip.io). Kourier's load balancer port is moved from 80 to 8090 because Envoy Gateway already
+listens on 80, and k3d maps 8090 to http://localhost:8086.
+
+`knative/examples/try-it.sh` goes through Knative's getting-started: the hello Service
+(`knative/examples/hello.yaml`), scaling to zero when no requests come and starting again on the
+next request, and a 50/50 split between two revisions (`knative/examples/hello-split.yaml`):
+
+```sh
+kubectl get ksvc                                         # the host name is in the URL column
+curl -H "Host: hello.default.<ip>.sslip.io" http://localhost:8086
+```
 
 ## Google Kubernetes Engine (chapter 4)
 

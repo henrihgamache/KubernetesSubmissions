@@ -1,0 +1,26 @@
+# Exercise 5.6, Knative's "Traffic splitting": a second revision (hello-00002) that says
+# "Hello Knative!", and half of the requests still go to the first one (hello-00001).
+#   kubectl apply -f knative/examples/hello-split.yaml
+#   kubectl get revisions
+# The same with the kn CLI: kn service update hello --env TARGET=Knative
+#                           kn service update hello --traffic hello-00001=50 --traffic @latest=50
+apiVersion: serving.knative.dev/v1
+kind: Service
+metadata:
+  name: hello
+  namespace: default
+spec:
+  template:
+    spec:
+      containers:
+        - image: ghcr.io/knative/helloworld-go:latest
+          ports:
+            - containerPort: 8080
+          env:
+            - name: TARGET
+              value: "Knative"
+  traffic:
+    - latestRevision: true
+      percent: 50
+    - revisionName: hello-00001
+      percent: 50
