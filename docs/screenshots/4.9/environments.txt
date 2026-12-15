@@ -1,0 +1,33 @@
+$ kubectl get applications -n argocd; kubectl get po,cronjob -n staging; kubectl get po,cronjob -n production; kubectl logs -n staging -l app=todo-broadcaster --tail=20 | grep -i "not sent"
+NAME                 SYNC STATUS   HEALTH STATUS
+log-output           Synced        Healthy
+project-production   Synced        Healthy
+project-staging      Synced        Healthy
+NAME                                        READY   STATUS    RESTARTS   AGE
+pod/todo-app-dep-669bd7c85d-zx5ql           1/1     Running   0          46s
+pod/todo-backend-dep-5494bdffd8-xtb82       1/1     Running   0          46s
+pod/todo-broadcaster-dep-68bccb77fd-2xm76   1/1     Running   0          46s
+pod/todo-broadcaster-dep-68bccb77fd-6djtv   1/1     Running   0          46s
+pod/todo-broadcaster-dep-68bccb77fd-6zgz9   1/1     Running   0          46s
+pod/todo-broadcaster-dep-68bccb77fd-bh9bp   1/1     Running   0          46s
+pod/todo-broadcaster-dep-68bccb77fd-c7xb8   1/1     Running   0          46s
+pod/todo-broadcaster-dep-68bccb77fd-scbxn   1/1     Running   0          46s
+pod/todo-db-stset-0                         1/1     Running   0          46s
+
+NAME                                  SCHEDULE    TIMEZONE   SUSPEND   ACTIVE   LAST SCHEDULE   AGE
+cronjob.batch/todo-reminder-cronjob   0 * * * *   <none>     False     0        <none>          46s
+NAME                                        READY   STATUS    RESTARTS   AGE
+pod/todo-app-dep-669bd7c85d-kx49j           1/1     Running   0          46s
+pod/todo-backend-dep-5494bdffd8-26jhl       1/1     Running   0          46s
+pod/todo-broadcaster-dep-68bccb77fd-c79k4   1/1     Running   0          46s
+pod/todo-broadcaster-dep-68bccb77fd-gxs5w   1/1     Running   0          46s
+pod/todo-broadcaster-dep-68bccb77fd-jpzlg   1/1     Running   0          46s
+pod/todo-broadcaster-dep-68bccb77fd-kxj79   1/1     Running   0          46s
+pod/todo-broadcaster-dep-68bccb77fd-mctt4   1/1     Running   0          46s
+pod/todo-broadcaster-dep-68bccb77fd-shccn   1/1     Running   0          46s
+pod/todo-db-stset-0                         1/1     Running   0          46s
+
+NAME                                   SCHEDULE    TIMEZONE   SUSPEND   ACTIVE   LAST SCHEDULE   AGE
+cronjob.batch/todo-db-backup-cronjob   0 3 * * *   <none>     False     0        <none>          46s
+cronjob.batch/todo-reminder-cronjob    0 * * * *   <none>     False     0        <none>          46s
+Message (not sent anywhere in log mode): A todo was created: "only in staging"

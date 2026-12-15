@@ -1,0 +1,4 @@
+$ kubectl get po -n exercises
+NAME                              READY   STATUS    RESTARTS   AGE
+log-output-dep-75dbd78fd7-crgkk   1/2     Running   0          14s
+ping-pong-dep-76696fcb6c-t7vq4    0/1     Running   0          13s

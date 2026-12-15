@@ -1,0 +1,8 @@
+$ kubectl get po -n project; kubectl get events -n project --field-selector reason=Unhealthy | tail -5
+NAME                                READY   STATUS    RESTARTS     AGE
+todo-app-dep-b46f9fc69-nl5lk        1/1     Running   0            38s
+todo-backend-dep-846cc5b596-zhwxn   1/1     Running   1 (8s ago)   38s
+todo-db-stset-0                     1/1     Running   0            38s
+LAST SEEN   TYPE      REASON      OBJECT                                  MESSAGE
+27s         Warning   Unhealthy   pod/todo-backend-dep-846cc5b596-zhwxn   Readiness probe failed: HTTP probe failed with statuscode: 503
+8s          Warning   Unhealthy   pod/todo-backend-dep-846cc5b596-zhwxn   Liveness probe failed: HTTP probe failed with statuscode: 500

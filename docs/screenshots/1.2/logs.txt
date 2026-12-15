@@ -1,0 +1,2 @@
+$ kubectl logs deployment/todo-app-dep
+Server started in port 3000

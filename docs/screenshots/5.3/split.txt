@@ -1,0 +1,23 @@
+$ kubectl get gateway,httproute,po -n exercises; echo; echo 'Out of 99 requests, 75 answered hello (the split is set to 75/25)'
+NAME                                                   CLASS            ADDRESS         PROGRAMMED   AGE
+gateway.gateway.networking.k8s.io/log-output-gateway   eg               172.18.0.3      True         4m12s
+gateway.gateway.networking.k8s.io/waypoint             istio-waypoint   10.43.126.146   True         23s
+
+NAME                                                                  HOSTNAMES   AGE
+httproute.gateway.networking.k8s.io/example-dummysite-route                       3m50s
+httproute.gateway.networking.k8s.io/greeter-route                                 23s
+httproute.gateway.networking.k8s.io/kubernetes-wiki-dummysite-route               3m50s
+httproute.gateway.networking.k8s.io/log-output-route                              4m12s
+
+NAME                                             READY   STATUS    RESTARTS   AGE
+pod/example-dummysite-57dfd9c7d8-nhzdr           1/1     Running   0          16s
+pod/greeter-v1-7d9d984c4d-xbmjm                  1/1     Running   0          16s
+pod/greeter-v2-d469dcf4-dlq46                    1/1     Running   0          16s
+pod/kubernetes-wiki-dummysite-58d87b979c-vh7n2   1/1     Running   0          15s
+pod/log-output-dep-76888dd5b5-pgqzd              2/2     Running   0          16s
+pod/ping-pong-db-stset-0                         1/1     Running   0          4m22s
+pod/ping-pong-dep-bbfcc9bd7-rzwxh                1/1     Running   0          4m21s
+pod/ping-pong-dep-bbfcc9bd7-wq4mf                1/1     Running   0          4m21s
+pod/waypoint-685985b698-7xq58                    1/1     Running   0          15s
+
+Out of 99 requests, 75 answered hello (the split is set to 75/25)

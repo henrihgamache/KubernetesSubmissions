@@ -18,13 +18,14 @@ Secrets are kept encrypted with [SOPS](https://github.com/getsops/sops) and age 
 - `argocd/`: ArgoCD Applications that deploy from this repo (from 4.7 on)
 - `.github/workflows/`: GitHub Actions that build the images and commit their new tags for ArgoCD (from 4.7 on)
 - `gke/github-workflows/`: the GitHub Actions from 3.6 to 3.8 that deployed the course project to GKE. From 4.1 on they are kept here, outside `.github/workflows/`, so they no longer run (the GKE cluster is gone)
-- `k3d/`: the script that makes the local k3d cluster with Envoy Gateway, used from chapter 5 on (Kubernetes 1.34 from chapter 6 on)
+- `k3d/`: the script that makes the local k3d cluster with Envoy Gateway, used from chapter 5 on (Kubernetes 1.35 from chapter 6 on)
 - `dummysite/`: the DummySite custom resource and its controller (from 5.1 on)
 - `istio/`: Istio in ambient mode, Kiali, and Istio's Bookinfo sample steps (from 5.2 on)
 - `greeter/`: the greeter service that Log output shows a greeting from, in two versions (from 5.3 on)
 - `wikipedia/`: a pod that serves Wikipedia pages with an init container and a sidecar (from 5.4 on)
 - `knative/`: Knative Serving with Kourier, and Knative's getting-started examples (from 5.6 on)
-- `images/`: pictures for this README (from 3.12 on)
+- `images/`: pictures for this README
+- `docs/`: [test results and screenshots](docs/test-results.md) from running the exercises on k3d
 - `gke/`: scripts to create and delete the Google Kubernetes Engine cluster and to build images that run on it (from 3.1 on)
 
 ## Chapter 5 on k3d
@@ -212,8 +213,8 @@ Rancher is better than OpenShift:
 
 ### Knative Serving (5.6)
 
-Knative needs Kubernetes 1.34, so from chapter 6 on `k3d/create-cluster.sh` makes the cluster with
-`rancher/k3s:v1.34.1-k3s1` (on an older version Knative's pods crash, and their logs say so).
+Knative needs Kubernetes 1.35, so from chapter 6 on `k3d/create-cluster.sh` makes the cluster with
+`rancher/k3s:v1.35.11-k3s1` (on an older version Knative's pods crash, and their logs say so).
 `knative/install-knative.sh` installs Knative Serving with the Kourier network layer and Magic DNS
 (sslip.io). Kourier's load balancer port is moved from 80 to 8090 because Envoy Gateway already
 listens on 80, and k3d maps 8090 to http://localhost:8086.
@@ -246,13 +247,12 @@ revision, and scales the pods with the requests (from none up to 3).
 
 ![The CNCF landscape with what I used circled](images/landscape.png)
 
-TODO(Henri): save your circled copy of https://landscape.cncf.io/images/landscape.png as
-`images/landscape.png` (one color for what you used, another for what was used under the hood).
+Pink circles mark what was used, orange what was used under the hood (picture taken from <https://landscape.cncf.io/>).
 
 What I used (first color):
 
-- **Kubernetes** in the whole course, as **k3s** (through k3d) on my own computer, and as Google
-  Kubernetes Engine in part 4
+- **Kubernetes**, as **k3s** (through k3d) on my own computer (the chapter 4 manifests are written for
+  Google Kubernetes Engine but have not been run there)
 - **Helm** to install Prometheus, Grafana, Loki, NATS and Envoy Gateway
 - **Prometheus** for metrics (and for Argo Rollouts' analysis in 4.4), **Grafana** for dashboards,
   **Loki** for logs
@@ -263,14 +263,13 @@ What I used (first color):
 - **Istio** and **Kiali** for the service mesh (5.2 and 5.3)
 - **Knative** Serving for serverless ping-pong (5.6 and 5.7)
 - **Kustomize**, **SOPS** (encrypted secrets), **Docker** and **GitHub Actions**
-- TODO(Henri): what you have used outside of the course, marked "outside of the course"
 
 What something I used depended on (second color):
 
 - **containerd** runs the containers in k3s, **Flannel** is k3s's network, **CoreDNS** its DNS
 - **Traefik** was k3s's default ingress until I switched it off in chapter 5
 - **Envoy** is inside Envoy Gateway, Istio's waypoint proxy and Knative's Kourier
-- **etcd** keeps the state of GKE's control plane
+- **Lima** runs the Linux virtual machine under Colima, which ran Docker for the tests
 
 ## Google Kubernetes Engine (chapter 4)
 
@@ -363,9 +362,7 @@ resource.labels.container_name="todo-backend"
 ```
 
 Adding `textPayload:"Todo received"` shows only the lines for new todos.
-The picture shows the log lines when a new todo is created:
-
-![The todo backend's logs in Google Cloud Logging when a todo is created](images/3.12-gke-logs.png)
+There is no picture of these logs: chapter 4 has not been run on Google Cloud.
 
 ## Exercises
 
@@ -411,6 +408,6 @@ The picture shows the log lines when a new todo is created:
 - [3.9](https://github.com/henrihgamache/KubernetesSubmissions/tree/3.9#dbaas-vs-diy) DBaaS vs DIY (the comparison is below)
 - [3.10](https://github.com/henrihgamache/KubernetesSubmissions/tree/3.10/todo_backend/backup) The project, step 18 (daily database backup to Cloud Storage)
 - [3.11](https://github.com/henrihgamache/KubernetesSubmissions/tree/3.11) The project, step 19 (resource requests and limits in every container of the project)
-- [3.12](https://github.com/henrihgamache/KubernetesSubmissions/tree/3.12#logs-in-gke) The project, step 20 (the project's logs in Google Cloud: picture below)
+- [3.12](https://github.com/henrihgamache/KubernetesSubmissions/tree/3.12#logs-in-gke) The project, step 20 (the project's logs in Google Cloud)
 
 Release for each exercise: `https://github.com/henrihgamache/KubernetesSubmissions/releases/tag/<exercise>`

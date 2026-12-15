@@ -1,0 +1,6 @@
+$ kubectl get pods; kubectl logs deployment/log-output-dep
+NAME                              READY   STATUS    RESTARTS   AGE
+log-output-dep-56687dd68f-879f8   1/1     Running   0          12s
+2026-12-15T00:21:34.485Z: ea4d8b80-a08e-44a7-814f-0860d6ba8296
+2026-12-15T00:21:39.492Z: ea4d8b80-a08e-44a7-814f-0860d6ba8296
+2026-12-15T00:21:44.492Z: ea4d8b80-a08e-44a7-814f-0860d6ba8296

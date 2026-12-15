@@ -1,0 +1,9 @@
+$ kubectl get svc,ing; curl -s http://localhost:8081
+NAME                     TYPE        CLUSTER-IP      EXTERNAL-IP   PORT(S)          AGE
+service/kubernetes       ClusterIP   10.43.0.1       <none>        443/TCP          98s
+service/log-output-svc   ClusterIP   10.43.228.191   <none>        2345/TCP         3s
+service/todo-app-svc     NodePort    10.43.205.171   <none>        1234:30080/TCP   11s
+
+NAME                                           CLASS     HOSTS   ADDRESS                            PORTS   AGE
+ingress.networking.k8s.io/log-output-ingress   traefik   *       172.18.0.3,172.18.0.4,172.18.0.5   80      3s
+2026-12-15T00:22:36.315Z: d16e7331-4993-4c99-ba48-1ee6f445188c

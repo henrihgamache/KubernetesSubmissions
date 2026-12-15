@@ -1,0 +1,5 @@
+$ kubectl get pvc; kubectl logs deployment/todo-app-dep
+NAME           STATUS   VOLUME      CAPACITY   ACCESS MODES   STORAGECLASS   VOLUMEATTRIBUTESCLASS   AGE
+image-claim    Bound    image-pv    1Gi        RWO            image-pv       <unset>                 9s
+shared-claim   Bound    shared-pv   1Gi        RWO            shared-pv      <unset>                 18s
+Server started in port 3000

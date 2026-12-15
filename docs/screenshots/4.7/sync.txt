@@ -1,0 +1,8 @@
+$ kubectl get applications -n argocd; kubectl get po -n exercises
+NAME         SYNC STATUS   HEALTH STATUS
+log-output   Synced        Healthy
+NAME                              READY   STATUS    RESTARTS   AGE
+log-output-dep-75dbd78fd7-crgkk   2/2     Running   0          73m
+ping-pong-db-stset-0              1/1     Running   0          72m
+ping-pong-dep-bbfcc9bd7-5gcm9     1/1     Running   0          37m
+ping-pong-dep-bbfcc9bd7-fh4nj     1/1     Running   0          41m

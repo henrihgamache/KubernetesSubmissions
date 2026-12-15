@@ -1,0 +1,14 @@
+$ kubectl get pods,pvc -n project; kubectl exec -n project todo-db-stset-0 -- psql -U postgres -c 'SELECT * FROM todos'
+NAME                                    READY   STATUS    RESTARTS   AGE
+pod/todo-app-dep-675fdf77f8-wbs2l       1/1     Running   0          59s
+pod/todo-backend-dep-786dcd8b97-b9s6v   1/1     Running   0          5s
+pod/todo-db-stset-0                     1/1     Running   0          21s
+
+NAME                                         STATUS   VOLUME                                     CAPACITY   ACCESS MODES   STORAGECLASS   VOLUMEATTRIBUTESCLASS   AGE
+persistentvolumeclaim/data-todo-db-stset-0   Bound    pvc-e2904276-293f-4898-897c-0d5f4f02617d   100Mi      RWO            local-path     <unset>                 21s
+persistentvolumeclaim/image-claim            Bound    image-pv                                   1Gi        RWO            image-pv       <unset>                 80s
+ id |      content      |          created_at           
+----+-------------------+-------------------------------
+  1 | saved in Postgres | 2026-12-15 00:25:34.392315+00
+(1 row)
+

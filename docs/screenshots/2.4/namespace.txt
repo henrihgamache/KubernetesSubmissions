@@ -1,0 +1,16 @@
+$ kubectl get all -n project
+NAME                                    READY   STATUS    RESTARTS   AGE
+pod/todo-app-dep-8dfd59f85-kj8g7        1/1     Running   0          3s
+pod/todo-backend-dep-7cd6f74d46-cdslk   1/1     Running   0          3s
+
+NAME                       TYPE        CLUSTER-IP      EXTERNAL-IP   PORT(S)    AGE
+service/todo-app-svc       ClusterIP   10.43.146.227   <none>        2345/TCP   3s
+service/todo-backend-svc   ClusterIP   10.43.41.18     <none>        2345/TCP   3s
+
+NAME                               READY   UP-TO-DATE   AVAILABLE   AGE
+deployment.apps/todo-app-dep       1/1     1            1           3s
+deployment.apps/todo-backend-dep   1/1     1            1           3s
+
+NAME                                          DESIRED   CURRENT   READY   AGE
+replicaset.apps/todo-app-dep-8dfd59f85        1         1         1       3s
+replicaset.apps/todo-backend-dep-7cd6f74d46   1         1         1       3s

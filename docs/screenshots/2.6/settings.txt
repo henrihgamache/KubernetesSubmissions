@@ -1,0 +1,21 @@
+$ docker run --rm henrihgamache/todo-app:2.6 2>&1 | tail -2; kubectl get configmap -n project todo-config -o yaml
+The environment variable PORT is missing
+apiVersion: v1
+data:
+  FILES_DIR: /usr/src/app/files
+  IMAGE_MAX_AGE_SECONDS: "600"
+  IMAGE_URL: https://picsum.photos/1200
+  TODO_APP_URL: /
+  TODO_BACKEND_URL: http://todo-backend-svc:2345/todos
+  TODO_MAX_LENGTH: "140"
+  TODOS_FORM_ACTION: /todos
+kind: ConfigMap
+metadata:
+  annotations:
+    kubectl.kubernetes.io/last-applied-configuration: |
+      {"apiVersion":"v1","data":{"FILES_DIR":"/usr/src/app/files","IMAGE_MAX_AGE_SECONDS":"600","IMAGE_URL":"https://picsum.photos/1200","TODOS_FORM_ACTION":"/todos","TODO_APP_URL":"/","TODO_BACKEND_URL":"http://todo-backend-svc:2345/todos","TODO_MAX_LENGTH":"140"},"kind":"ConfigMap","metadata":{"annotations":{},"name":"todo-config","namespace":"project"}}
+  creationTimestamp: "2026-12-15T00:24:39Z"
+  name: todo-config
+  namespace: project
+  resourceVersion: "1890"
+  uid: e7a16f7d-10ac-4714-87e8-f5fdf61aaebd

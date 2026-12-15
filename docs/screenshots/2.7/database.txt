@@ -1,0 +1,17 @@
+$ kubectl get pods,pvc -n exercises; kubectl exec -n exercises ping-pong-db-stset-0 -- psql -U postgres -c 'SELECT * FROM pingpong'; curl -s http://localhost:8081
+NAME                                  READY   STATUS    RESTARTS   AGE
+pod/log-output-dep-76c675ff5d-wh78t   2/2     Running   0          39s
+pod/ping-pong-db-stset-0              1/1     Running   0          17s
+pod/ping-pong-dep-bf77c695c-cvmsf     1/1     Running   0          3s
+
+NAME                                              STATUS   VOLUME                                     CAPACITY   ACCESS MODES   STORAGECLASS   VOLUMEATTRIBUTESCLASS   AGE
+persistentvolumeclaim/data-ping-pong-db-stset-0   Bound    pvc-f3cec46e-2a29-4497-b73b-50c552c9ed60   100Mi      RWO            local-path     <unset>                 17s
+ id | counter 
+----+---------
+  1 |       3
+(1 row)
+
+file content: this text is from file
+env variable: MESSAGE=hello world
+2026-12-15T00:25:03.583Z: 490deaec-9d94-46fa-ab77-aec914c78227.
+Ping / Pongs: 3

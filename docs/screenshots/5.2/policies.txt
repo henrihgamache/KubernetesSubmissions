@@ -1,0 +1,21 @@
+$ bash 'istio/sample-app.sh' policies 2>&1 | grep -v '^$' | tail -25
+authorizationpolicy.security.istio.io/productpage-ztunnel created
+serviceaccount/curl created
+service/curl created
+deployment.apps/curl created
+deployment.apps/curl condition met
+--- curl pod -> productpage, blocked by ztunnel (expect an error):
+command terminated with exit code 56
+✅ waypoint default/waypoint applied
+✅ waypoint default/waypoint is ready!
+✅ namespace default labeled with "istio.io/use-waypoint: waypoint"
+NAME       CLASS            ADDRESS       PROGRAMMED   AGE
+waypoint   istio-waypoint   10.43.233.8   True         2s
+authorizationpolicy.security.istio.io/productpage-waypoint created
+authorizationpolicy.security.istio.io/productpage-ztunnel configured
+--- DELETE from the curl pod (expect RBAC: access denied):
+RBAC: access denied
+--- GET from reviews-v1 (expect RBAC: access denied):
+RBAC: access denied
+--- GET from the curl pod (expect the page's title):
+<title>Simple Bookstore App</title>

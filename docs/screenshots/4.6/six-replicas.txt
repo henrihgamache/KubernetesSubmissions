@@ -1,0 +1,14 @@
+$ kubectl get po -n project -l app=todo-broadcaster; echo 'messages received by a test webhook for 5 new todos:'; kubectl logs webhook -n testing
+NAME                                    READY   STATUS    RESTARTS   AGE
+todo-broadcaster-dep-68bccb77fd-4rxs2   1/1     Running   0          32s
+todo-broadcaster-dep-68bccb77fd-bj72s   1/1     Running   0          32s
+todo-broadcaster-dep-68bccb77fd-bwxwj   1/1     Running   0          32s
+todo-broadcaster-dep-68bccb77fd-ggjnv   1/1     Running   0          32s
+todo-broadcaster-dep-68bccb77fd-n5lj9   1/1     Running   0          32s
+todo-broadcaster-dep-68bccb77fd-shvct   1/1     Running   0          32s
+messages received by a test webhook for 5 new todos:
+{"user":"bot","message":"A todo was created: \"broadcast 2\""}
+{"user":"bot","message":"A todo was created: \"broadcast 5\""}
+{"user":"bot","message":"A todo was created: \"broadcast 1\""}
+{"user":"bot","message":"A todo was created: \"broadcast 3\""}
+{"user":"bot","message":"A todo was created: \"broadcast 4\""}

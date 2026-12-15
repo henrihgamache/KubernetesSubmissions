@@ -1,0 +1,6 @@
+$ kubectl get pod -n exercises -l app=wikipedia; kubectl logs -n exercises deploy/wikipedia-dep -c random-page | tail -6
+NAME                             READY   STATUS    RESTARTS   AGE
+wikipedia-dep-55d77cd54b-lnmhh   2/2     Running   0          15m
+Next random page in 724 seconds
+Downloaded https://en.wikipedia.org/wiki/JW_Bible_College
+Next random page in 819 seconds

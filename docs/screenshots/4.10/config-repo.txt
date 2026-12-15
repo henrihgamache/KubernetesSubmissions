@@ -1,0 +1,5 @@
+$ kubectl get applications -n argocd -o custom-columns=NAME:.metadata.name,REPO:.spec.source.repoURL,SYNC:.status.sync.status,HEALTH:.status.health.status
+NAME                 REPO                                                           SYNC     HEALTH
+log-output           https://github.com/henrihgamache/KubernetesSubmissions         Synced   Healthy
+project-production   https://github.com/henrihgamache/KubernetesSubmissionsConfig   Synced   Healthy
+project-staging      https://github.com/henrihgamache/KubernetesSubmissionsConfig   Synced   Healthy

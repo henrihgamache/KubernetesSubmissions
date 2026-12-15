@@ -1,0 +1,8 @@
+$ for i in 1 2 3; do curl -s http://localhost:8081/pingpong; echo; done; curl -s http://localhost:8081
+pong 2
+
+pong 3
+
+pong 4
+
+2026-12-15T00:22:47.232Z: d16e7331-4993-4c99-ba48-1ee6f445188c

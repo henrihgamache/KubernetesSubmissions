@@ -1,0 +1,10 @@
+$ kubectl get deployments,pods; kubectl logs deployment/log-output-dep
+NAME                             READY   UP-TO-DATE   AVAILABLE   AGE
+deployment.apps/log-output-dep   1/1     1            1           9s
+deployment.apps/todo-app-dep     1/1     1            1           14s
+
+NAME                                  READY   STATUS    RESTARTS   AGE
+pod/log-output-dep-866c85c889-dkb7d   1/1     Running   0          9s
+pod/todo-app-dep-dfd584fc6-xrq6n      1/1     Running   0          14s
+2026-12-15T00:22:04.030Z: ad3e9e41-1e9d-4cd8-9e5d-8cc823ddec16
+2026-12-15T00:22:09.033Z: ad3e9e41-1e9d-4cd8-9e5d-8cc823ddec16

@@ -1,0 +1,31 @@
+$ bash 'knative/examples/try-it.sh' 2>&1
+== Deploying a Knative Service
+Warning: Kubernetes default value is insecure, Knative may default this to secure in a future release: spec.template.spec.containers[0].securityContext.allowPrivilegeEscalation, spec.template.spec.containers[0].securityContext.capabilities, spec.template.spec.containers[0].securityContext.runAsNonRoot, spec.template.spec.containers[0].securityContext.seccompProfile
+service.serving.knative.dev/hello created
+service.serving.knative.dev/hello condition met
+NAME    URL                                        LATESTCREATED   LATESTREADY   READY     REASON
+hello   http://hello.default.172.18.0.3.sslip.io   hello-00001     hello-00001   Unknown   Uninitialized
+Hello World!
+== Autoscaling: Knative removes the pod when no requests come (after about a minute)
+NAME                                      READY   STATUS    RESTARTS   AGE
+hello-00001-deployment-5c6bd79f46-zd8db   2/2     Running   0          13s
+Waiting 90 seconds...
+NAME                                      READY   STATUS        RESTARTS   AGE
+hello-00001-deployment-5c6bd79f46-zd8db   1/2     Terminating   0          104s
+A new request starts a pod again (a cold start):
+Hello World!
+
+real	0m5.223s
+user	0m0.003s
+sys	0m0.004s
+NAME                                      READY   STATUS    RESTARTS   AGE
+hello-00001-deployment-5c6bd79f46-m64ms   2/2     Running   0          5s
+== Traffic splitting: hello-00001 and hello-00002 get half each
+Warning: Kubernetes default value is insecure, Knative may default this to secure in a future release: spec.template.spec.containers[0].securityContext.allowPrivilegeEscalation, spec.template.spec.containers[0].securityContext.capabilities, spec.template.spec.containers[0].securityContext.runAsNonRoot, spec.template.spec.containers[0].securityContext.seccompProfile
+service.serving.knative.dev/hello configured
+service.serving.knative.dev/hello condition met
+NAME          CONFIG NAME   GENERATION   READY   REASON   ACTUAL REPLICAS   DESIRED REPLICAS
+hello-00001   hello         1            True             1                 1
+hello-00002   hello         2            True             1                 
+   8 Hello Knative!
+   2 Hello World!

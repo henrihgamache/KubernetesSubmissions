@@ -1,0 +1,9 @@
+$ kubectl get deployments,pods; kubectl logs deployment/todo-app-dep
+NAME                             READY   UP-TO-DATE   AVAILABLE   AGE
+deployment.apps/log-output-dep   1/1     1            1           14s
+deployment.apps/todo-app-dep     1/1     1            1           4s
+
+NAME                                  READY   STATUS    RESTARTS   AGE
+pod/log-output-dep-866c85c889-dkb7d   1/1     Running   0          14s
+pod/todo-app-dep-6bc987ffbb-c6jpg     1/1     Running   0          4s
+Server started in port 3000

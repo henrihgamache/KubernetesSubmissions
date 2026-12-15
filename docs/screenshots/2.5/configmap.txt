@@ -1,0 +1,20 @@
+$ kubectl get configmap -n exercises log-output-config -o yaml; curl -s http://localhost:8081
+apiVersion: v1
+data:
+  MESSAGE: hello world
+  information.txt: |
+    this text is from file
+kind: ConfigMap
+metadata:
+  annotations:
+    kubectl.kubernetes.io/last-applied-configuration: |
+      {"apiVersion":"v1","data":{"MESSAGE":"hello world","information.txt":"this text is from file\n"},"kind":"ConfigMap","metadata":{"annotations":{},"name":"log-output-config","namespace":"exercises"}}
+  creationTimestamp: "2026-12-15T00:24:27Z"
+  name: log-output-config
+  namespace: exercises
+  resourceVersion: "1837"
+  uid: e30a14e7-4ba3-4cc6-949e-6cb3a155d7fc
+file content: this text is from file
+env variable: MESSAGE=hello world
+2026-12-15T00:24:28.555Z: 490deaec-9d94-46fa-ab77-aec914c78227.
+Ping / Pongs: 0

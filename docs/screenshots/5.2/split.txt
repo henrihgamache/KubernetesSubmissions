@@ -1,0 +1,5 @@
+$ bash 'istio/sample-app.sh' split 2>&1 | tail -8
+httproute.gateway.networking.k8s.io/reviews created
+--- Which reviews version answered, 100 times (about 90 v1 and 10 v2):
+ 182                   reviews-v1-fdbf79cd8-tmx7z
+  18                   reviews-v2-674c6d8b4-kk6bc

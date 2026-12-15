@@ -1,0 +1,8 @@
+$ kubectl get pods; kubectl logs deployment/log-output-dep -c log-output-writer | tail -3; curl -s http://localhost:8081
+NAME                              READY   STATUS    RESTARTS   AGE
+log-output-dep-658cd85cc9-klb27   2/2     Running   0          10s
+ping-pong-dep-c76bbdd8d-7wqnc     1/1     Running   0          21s
+todo-app-dep-569c6b4d87-x99w5     1/1     Running   0          43s
+2026-12-15T00:22:55.888Z: 533ad359-1651-4901-9cc4-63571281d74c
+2026-12-15T00:23:00.898Z: 533ad359-1651-4901-9cc4-63571281d74c
+2026-12-15T00:23:00.898Z: 533ad359-1651-4901-9cc4-63571281d74c

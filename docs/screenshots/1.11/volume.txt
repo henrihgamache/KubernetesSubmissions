@@ -1,0 +1,8 @@
+$ kubectl get pv,pvc; curl -s http://localhost:8081
+NAME                         CAPACITY   ACCESS MODES   RECLAIM POLICY   STATUS   CLAIM                  STORAGECLASS   VOLUMEATTRIBUTESCLASS   REASON   AGE
+persistentvolume/shared-pv   1Gi        RWO            Retain           Bound    default/shared-claim   shared-pv      <unset>                          5s
+
+NAME                                 STATUS   VOLUME      CAPACITY   ACCESS MODES   STORAGECLASS   VOLUMEATTRIBUTESCLASS   AGE
+persistentvolumeclaim/shared-claim   Bound    shared-pv   1Gi        RWO            shared-pv      <unset>                 5s
+2026-12-15T00:23:15.174Z: 71197065-5669-45db-96ba-320a1a96ab78.
+Ping / Pongs: 4

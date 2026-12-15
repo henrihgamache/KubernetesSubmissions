@@ -1,0 +1,5 @@
+$ curl -s http://localhost:8081/pingpong; echo; curl -s http://localhost:8081
+pong 2
+
+2026-12-15T00:23:57.376Z: 25ea8609-23f0-46c4-bd38-6c61cf338be8.
+Ping / Pongs: 3

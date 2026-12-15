@@ -1,0 +1,7 @@
+$ kubectl get cronjob,job -n project; kubectl logs -n project job/reminder-test
+NAME                                  SCHEDULE    TIMEZONE   SUSPEND   ACTIVE   LAST SCHEDULE   AGE
+cronjob.batch/todo-reminder-cronjob   0 * * * *   <none>     False     0        <none>          4s
+
+NAME                      STATUS     COMPLETIONS   DURATION   AGE
+job.batch/reminder-test   Complete   1/1           3s         4s
+Added the todo "Read https://en.wikipedia.org/wiki/Dogz_and_Catz"

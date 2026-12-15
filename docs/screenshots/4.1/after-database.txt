@@ -1,0 +1,9 @@
+$ kubectl get po -n exercises; curl -s http://localhost:8081
+NAME                              READY   STATUS    RESTARTS   AGE
+log-output-dep-75dbd78fd7-crgkk   2/2     Running   0          34s
+ping-pong-db-stset-0              1/1     Running   0          18s
+ping-pong-dep-76696fcb6c-t7vq4    1/1     Running   0          33s
+file content: this text is from file
+env variable: MESSAGE=hello world
+2026-12-15T00:31:04.582Z: 93d4b9ab-f4d7-4068-b525-bc7f59f0b4f2.
+Ping / Pongs: 0

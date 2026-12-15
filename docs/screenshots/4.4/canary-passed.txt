@@ -1,0 +1,12 @@
+$ kubectl get rollout,analysisrun,po -n exercises
+NAME                                DESIRED   CURRENT   UP-TO-DATE   AVAILABLE   AGE
+rollout.argoproj.io/ping-pong-dep   2         2         2            2           4m52s
+
+NAME                                                   STATUS       AGE
+analysisrun.argoproj.io/ping-pong-dep-595d944788-2-1   Successful   4m9s
+
+NAME                                  READY   STATUS    RESTARTS   AGE
+pod/log-output-dep-75dbd78fd7-crgkk   2/2     Running   0          31m
+pod/ping-pong-db-stset-0              1/1     Running   0          31m
+pod/ping-pong-dep-595d944788-lms5r    1/1     Running   0          9s
+pod/ping-pong-dep-595d944788-r9v4m    1/1     Running   0          4m15s

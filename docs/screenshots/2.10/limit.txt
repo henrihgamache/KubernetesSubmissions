@@ -1,0 +1,9 @@
+$ echo '141 characters -> 400'; echo 'short todo -> 201'; kubectl logs -n project deployment/todo-backend-dep | tail -8
+141 characters -> 400
+short todo -> 201
+Connected to the database
+Server started in port 3000
+Todo rejected: 141 characters, the limit is 140: "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+POST /todos 400 2 ms
+Todo received: "short one"
+POST /todos 201 2 ms

@@ -1,0 +1,29 @@
+$ kubectl get dummysites -A; kubectl get deploy,svc,httproute -n exercises; kubectl logs -n dummysite deploy/dummysite-controller | tail -12
+NAMESPACE   NAME              WEBSITE                                    STATUS    AGE
+exercises   example           https://example.com/                       Created   55s
+exercises   kubernetes-wiki   https://en.wikipedia.org/wiki/Kubernetes   Created   55s
+NAME                                        READY   UP-TO-DATE   AVAILABLE   AGE
+deployment.apps/example-dummysite           1/1     1            1           51s
+deployment.apps/kubernetes-wiki-dummysite   1/1     1            1           51s
+deployment.apps/log-output-dep              1/1     1            1           73s
+
+NAME                                    TYPE        CLUSTER-IP      EXTERNAL-IP   PORT(S)    AGE
+service/example-dummysite-svc           ClusterIP   10.43.114.103   <none>        80/TCP     51s
+service/kubernetes-wiki-dummysite-svc   ClusterIP   10.43.238.206   <none>        80/TCP     51s
+service/log-output-svc                  ClusterIP   10.43.244.164   <none>        2345/TCP   73s
+service/ping-pong-db-svc                ClusterIP   None            <none>        5432/TCP   83s
+service/ping-pong-svc                   ClusterIP   10.43.170.4     <none>        80/TCP     82s
+
+NAME                                                                  HOSTNAMES   AGE
+httproute.gateway.networking.k8s.io/example-dummysite-route                       51s
+httproute.gateway.networking.k8s.io/kubernetes-wiki-dummysite-route               51s
+httproute.gateway.networking.k8s.io/log-output-route                              73s
+DummySite controller started, API server https://10.43.0.1:443
+Could not list DummySites: GET /apis/stable.dwk/v1/dummysites answered 429: storage is (re)initializing; trying again in 5 seconds
+Found 2 DummySite(s)
+DummySite exercises/example: applied Deployment example-dummysite
+DummySite exercises/example: applied Service example-dummysite-svc
+DummySite exercises/example: applied HTTPRoute example-dummysite-route
+DummySite exercises/kubernetes-wiki: applied Deployment kubernetes-wiki-dummysite
+DummySite exercises/kubernetes-wiki: applied Service kubernetes-wiki-dummysite-svc
+DummySite exercises/kubernetes-wiki: applied HTTPRoute kubernetes-wiki-dummysite-route

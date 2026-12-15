@@ -1,0 +1,18 @@
+$ kubectl get all -n exercises; curl -s http://localhost:8081
+NAME                                  READY   STATUS    RESTARTS   AGE
+pod/log-output-dep-7bfcc8f44f-dbb8x   2/2     Running   0          3s
+pod/ping-pong-dep-556d876977-rl7bf    1/1     Running   0          3s
+
+NAME                     TYPE        CLUSTER-IP     EXTERNAL-IP   PORT(S)    AGE
+service/log-output-svc   ClusterIP   10.43.86.169   <none>        2345/TCP   3s
+service/ping-pong-svc    ClusterIP   10.43.52.103   <none>        2346/TCP   3s
+
+NAME                             READY   UP-TO-DATE   AVAILABLE   AGE
+deployment.apps/log-output-dep   1/1     1            1           3s
+deployment.apps/ping-pong-dep    1/1     1            1           3s
+
+NAME                                        DESIRED   CURRENT   READY   AGE
+replicaset.apps/log-output-dep-7bfcc8f44f   1         1         1       3s
+replicaset.apps/ping-pong-dep-556d876977    1         1         1       3s
+2026-12-15T00:24:14.262Z: 2ce3516a-a0b8-44fe-932a-ab4dea48c343.
+Ping / Pongs: 0

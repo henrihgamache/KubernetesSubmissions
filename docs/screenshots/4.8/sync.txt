@@ -1,0 +1,14 @@
+$ kubectl get applications -n argocd; kubectl get po -n project
+NAME         SYNC STATUS   HEALTH STATUS
+log-output   Synced        Healthy
+project      Synced        Healthy
+NAME                                    READY   STATUS    RESTARTS   AGE
+todo-app-dep-669bd7c85d-xsd88           1/1     Running   0          31s
+todo-backend-dep-5494bdffd8-x6chj       1/1     Running   0          31s
+todo-broadcaster-dep-68bccb77fd-2hxwb   1/1     Running   0          31s
+todo-broadcaster-dep-68bccb77fd-c84ht   1/1     Running   0          31s
+todo-broadcaster-dep-68bccb77fd-rmdw5   1/1     Running   0          31s
+todo-broadcaster-dep-68bccb77fd-swdsg   1/1     Running   0          31s
+todo-broadcaster-dep-68bccb77fd-vck5f   1/1     Running   0          31s
+todo-broadcaster-dep-68bccb77fd-zs5h4   1/1     Running   0          31s
+todo-db-stset-0                         1/1     Running   0          31s
