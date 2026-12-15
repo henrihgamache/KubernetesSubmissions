@@ -197,6 +197,17 @@ The scripts are in `wikipedia/manifests/configmap.yaml`. They add `<base href="h
 to each page so its styles and pictures load. The page is at http://localhost:8081/wikipedia/
 (`kubectl apply -k wikipedia`).
 
+### Platform comparison: Rancher vs OpenShift (5.5)
+
+Rancher is better than OpenShift:
+
+- Works with any Kubernetes: Rancher manages clusters we already have (k3s, GKE, EKS, AKS) from one UI. OpenShift is its own distribution that we would have to move to.
+- Cost: Rancher is free and open source, support is optional. OpenShift needs a paid Red Hat subscription (OKD is free, but unsupported).
+- Lighter: Rancher runs on a small cluster and k3s even on edge devices. OpenShift needs several large nodes.
+- Plain upstream Kubernetes: kubectl, Helm, Ingress and the Gateway API work as taught in this course. OpenShift adds its own Routes, ImageStreams and strict security rules that break many public images that run as root.
+- Fleet gives GitOps for many clusters out of the box.
+- OpenShift's built-in pipelines and hardened security are strong, but come with lock-in and a high price.
+
 ## Google Kubernetes Engine (chapter 4)
 
 The cluster costs money while it exists, so it is made and deleted with scripts:
