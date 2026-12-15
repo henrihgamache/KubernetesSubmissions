@@ -2,7 +2,7 @@
 # Exercise 5.6: installs Knative Serving on the k3d cluster, with Kourier as the network layer
 # and Magic DNS (sslip.io), following https://knative.dev/docs/install/yaml-install/serving/install-serving-with-yaml/
 #
-# The cluster must run Kubernetes 1.34 (k3d/create-cluster.sh does that from chapter 6 on). On an
+# The cluster must run Kubernetes 1.35 (k3d/create-cluster.sh does that from chapter 6 on). On an
 # older cluster Knative's pods end up in CrashLoopBackOff; their logs say which version they need:
 #   kubectl logs -n knative-serving deploy/controller
 #

@@ -9,7 +9,7 @@
 #   http://localhost:8084   the project's staging environment (Gateway port 8081, from 4.9)
 #   http://localhost:8086   Knative's Kourier (from 5.6; k3d maps it to port 8090, see knative/)
 #
-# Chapter 6: the cluster runs Kubernetes 1.34 (K3S_IMAGE), which the newest Knative needs
+# Chapter 6: the cluster runs Kubernetes 1.35 (K3S_IMAGE), which the newest Knative needs
 # (exercise 5.6). Istio (5.2) works on it too.
 #
 # Usage: ./k3d/create-cluster.sh
@@ -20,7 +20,7 @@ cd "$(dirname "$0")"
 # The Envoy Gateway release to install. Look for the newest one at
 # https://gateway.envoyproxy.io/news/releases/ and change this if you like.
 ENVOY_GATEWAY_VERSION="${ENVOY_GATEWAY_VERSION:-v1.5.0}"
-K3S_IMAGE="${K3S_IMAGE:-rancher/k3s:v1.34.1-k3s1}"
+K3S_IMAGE="${K3S_IMAGE:-rancher/k3s:v1.35.11-k3s1}"
 
 k3d cluster create --agents 2 \
   -p 8081:80@loadbalancer \
