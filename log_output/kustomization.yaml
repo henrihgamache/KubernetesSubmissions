@@ -5,23 +5,23 @@
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 namespace: exercises
-resources:
-  - manifests/configmap.yaml
-  - manifests/deployment.yaml
-  - manifests/service.yaml
-  - manifests/gateway.yaml
-  - manifests/httproute.yaml
   # Exercise 5.3: the greeter that Log output shows a greeting from.
-  - ../greeter
+resources:
+- manifests/configmap.yaml
+- manifests/deployment.yaml
+- manifests/service.yaml
+- manifests/gateway.yaml
+- manifests/httproute.yaml
+- ../greeter
 # The deployment says PROJECT/LOG-OUTPUT-WRITER and PROJECT/LOG-OUTPUT-READER; Kustomize
 # swaps in these images. After the first run of the workflow the tag is a commit's id.
 images:
-  - name: PROJECT/LOG-OUTPUT-WRITER
-    newName: henrihgamache/log-output-writer
-    newTag: "1.10"
-  - name: PROJECT/LOG-OUTPUT-READER
-    newName: henrihgamache/log-output-reader
-    newTag: "5.7"
-  - name: PROJECT/GREETER
-    newName: henrihgamache/greeter
-    newTag: "5.3"
+- name: PROJECT/GREETER
+  newName: ghcr.io/henrihgamache/greeter
+  newTag: bdef82586f994ad83c377d8946fd333e1a13ce6d
+- name: PROJECT/LOG-OUTPUT-READER
+  newName: ghcr.io/henrihgamache/log-output-reader
+  newTag: bdef82586f994ad83c377d8946fd333e1a13ce6d
+- name: PROJECT/LOG-OUTPUT-WRITER
+  newName: ghcr.io/henrihgamache/log-output-writer
+  newTag: bdef82586f994ad83c377d8946fd333e1a13ce6d
