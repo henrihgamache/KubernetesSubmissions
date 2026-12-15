@@ -1,0 +1,30 @@
+# Exercise 5.4: the two shell scripts, as files. Both containers that download pages mount them.
+# save-page.sh downloads one page and saves it as index.html in /www, the folder nginx serves.
+# It adds <base href="https://en.wikipedia.org/"> after <head>, so the page's styles, pictures and
+# links (which start with /w/ or /wiki/) still load from Wikipedia.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: wikipedia-scripts
+  namespace: exercises
+data:
+  save-page.sh: |
+    set -eu
+    url="$1"
+    curl -fsSL --max-time 60 --retry 3 -A "$USER_AGENT" -o /tmp/page.html -w 'Downloaded %{url_effective}\n' "$url"
+    awk -v base="$BASE_HREF" '
+      BEGIN { tag = "<base href=\"" base "\">" }
+      !done && sub(/<[hH][eE][aA][dD]([ \t][^>]*)?>/, "&" tag) { done = 1 }
+      { print }
+      END { if (!done) print tag }
+    ' /tmp/page.html > /www/.index.html.new
+    # mv inside one folder replaces the file in one step, so nginx never serves half a page.
+    mv /www/.index.html.new /www/index.html
+  random-pages.sh: |
+    set -u
+    while true; do
+      wait="$(awk -v min="$MIN_WAIT" -v max="$MAX_WAIT" 'BEGIN { srand(); print int(min + rand() * (max - min + 1)) }')"
+      echo "Next random page in $wait seconds"
+      sleep "$wait"
+      sh /scripts/save-page.sh "$RANDOM_URL" || echo "Could not get a random page; keeping the old one"
+    done

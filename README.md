@@ -22,6 +22,7 @@ Secrets are kept encrypted with [SOPS](https://github.com/getsops/sops) and age 
 - `dummysite/`: the DummySite custom resource and its controller (from 5.1 on)
 - `istio/`: Istio in ambient mode, Kiali, and Istio's Bookinfo sample steps (from 5.2 on)
 - `greeter/`: the greeter service that Log output shows a greeting from, in two versions (from 5.3 on)
+- `wikipedia/`: a pod that serves Wikipedia pages with an init container and a sidecar (from 5.4 on)
 - `images/`: pictures for this README (from 3.12 on)
 - `gke/`: scripts to create and delete the Google Kubernetes Engine cluster and to build images that run on it (from 3.1 on)
 
@@ -179,6 +180,22 @@ and the greeter talk to each other over mTLS without sidecars.
 
 In Kiali (Traffic Graph, namespace `exercises`) the edges from `greeter-svc` to v1 and v2 show about
 75% and 25% of the requests.
+
+### Wikipedia with an init container and a sidecar (5.4)
+
+`wikipedia/manifests/deployment.yaml` is one pod with three containers that share an `emptyDir`
+(nginx's public www folder):
+
+- the init container `fetch-first-page` (curl) runs first and saves
+  https://en.wikipedia.org/wiki/Kubernetes as `index.html`; nginx starts only after it has finished
+- the sidecar `random-page` (an init container with `restartPolicy: Always`, so it keeps running
+  beside nginx) waits a random 5 to 15 minutes, saves https://en.wikipedia.org/wiki/Special:Random
+  over `index.html`, and starts over
+- `nginx` serves whatever is in the folder
+
+The scripts are in `wikipedia/manifests/configmap.yaml`. They add `<base href="https://en.wikipedia.org/">`
+to each page so its styles and pictures load. The page is at http://localhost:8081/wikipedia/
+(`kubectl apply -k wikipedia`).
 
 ## Google Kubernetes Engine (chapter 4)
 
