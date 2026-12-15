@@ -1,0 +1,47 @@
+# Exercise 5.3: three Services for the greeter.
+# - greeter-svc: the one Log output calls. It selects both versions; the HTTPRoute
+#   (httproute.yaml) is attached to it and decides where each call goes.
+# - greeter-svc-1 and greeter-svc-2: one version each, the HTTPRoute's two backends.
+apiVersion: v1
+kind: Service
+metadata:
+  name: greeter-svc
+  namespace: exercises
+spec:
+  type: ClusterIP
+  selector:
+    app: greeter
+  ports:
+    - name: http
+      port: 80
+      targetPort: 3000
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: greeter-svc-1
+  namespace: exercises
+spec:
+  type: ClusterIP
+  selector:
+    app: greeter
+    version: v1
+  ports:
+    - name: http
+      port: 80
+      targetPort: 3000
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: greeter-svc-2
+  namespace: exercises
+spec:
+  type: ClusterIP
+  selector:
+    app: greeter
+    version: v2
+  ports:
+    - name: http
+      port: 80
+      targetPort: 3000

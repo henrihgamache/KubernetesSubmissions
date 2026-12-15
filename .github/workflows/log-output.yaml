@@ -1,5 +1,5 @@
 # Exercise 4.7: GitOps for Log output. A push to main that changes the app's code builds
-# both images, pushes them to Docker Hub tagged with the commit's id, writes the new tags
+# the images, pushes them to Docker Hub tagged with the commit's id, writes the new tags
 # into log_output/kustomization.yaml and commits that. ArgoCD (argocd/log-output-app.yaml)
 # sees the commit and updates the cluster; nothing here touches the cluster.
 #
@@ -15,6 +15,9 @@ on:
     paths:
       - 'log_output/reader/**'
       - 'log_output/writer/**'
+      - 'greeter/app.js'
+      - 'greeter/Dockerfile'
+      - 'greeter/package.json'
       - '.github/workflows/log-output.yaml'
 
 permissions:
@@ -56,6 +59,15 @@ jobs:
           push: true
           tags: ${{ secrets.DOCKERHUB_USERNAME }}/log-output-reader:${{ github.sha }}
 
+      # Exercise 5.3: the greeter is deployed with Log output (log_output/kustomization.yaml).
+      - name: Build and push the greeter
+        uses: docker/build-push-action@v6
+        with:
+          context: greeter
+          platforms: linux/amd64,linux/arm64
+          push: true
+          tags: ${{ secrets.DOCKERHUB_USERNAME }}/greeter:${{ github.sha }}
+
       - uses: imranismail/setup-kustomize@v3
 
       - name: Use the new images
@@ -63,6 +75,7 @@ jobs:
         run: |
           kustomize edit set image PROJECT/LOG-OUTPUT-WRITER=${{ secrets.DOCKERHUB_USERNAME }}/log-output-writer:${{ github.sha }}
           kustomize edit set image PROJECT/LOG-OUTPUT-READER=${{ secrets.DOCKERHUB_USERNAME }}/log-output-reader:${{ github.sha }}
+          kustomize edit set image PROJECT/GREETER=${{ secrets.DOCKERHUB_USERNAME }}/greeter:${{ github.sha }}
 
       # A commit made with the job's own token starts no new workflow run.
       - uses: EndBug/add-and-commit@v10

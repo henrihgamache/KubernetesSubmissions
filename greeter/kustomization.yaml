@@ -1,0 +1,11 @@
+# Exercise 5.3: the greeter. log_output/kustomization.yaml includes this folder, so ArgoCD's
+# log-output Application deploys it with Log output, and the image is set there.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: exercises
+resources:
+  - manifests/deployment-v1.yaml
+  - manifests/deployment-v2.yaml
+  - manifests/service.yaml
+  - manifests/httproute.yaml
+  - manifests/waypoint.yaml

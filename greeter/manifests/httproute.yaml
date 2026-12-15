@@ -1,0 +1,22 @@
+# Exercise 5.3: the traffic split. This HTTPRoute is attached to the Service greeter-svc (not to a
+# Gateway), so Istio's waypoint proxy (waypoint.yaml) applies it to every call to greeter-svc
+# inside the mesh: 75% go to v1 and 25% to v2.
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: greeter-route
+  namespace: exercises
+spec:
+  parentRefs:
+    - group: ""
+      kind: Service
+      name: greeter-svc
+      port: 80
+  rules:
+    - backendRefs:
+        - name: greeter-svc-1
+          port: 80
+          weight: 75
+        - name: greeter-svc-2
+          port: 80
+          weight: 25

@@ -44,6 +44,9 @@ spec:
             # The reader asks ping-pong for the count through its service.
             - name: PING_PONG_URL
               value: http://ping-pong-svc/pings
+            # Exercise 5.3: the greeter. The waypoint splits these calls between v1 and v2.
+            - name: GREETER_URL
+              value: http://greeter-svc/
             - name: INFORMATION_FILE
               value: /usr/src/app/config/information.txt
             # MESSAGE comes from the ConfigMap.

@@ -1,5 +1,11 @@
 # Namespace for the exercise apps (Log output and ping-pong), from exercise 2.3 on.
+# Exercise 5.3: every pod here is in Istio's ambient mesh, and calls to the namespace's
+# services go through the waypoint proxy (greeter/manifests/waypoint.yaml).
+# Apply this after the waypoint exists: kubectl apply -f namespaces/exercises.yaml
 apiVersion: v1
 kind: Namespace
 metadata:
   name: exercises
+  labels:
+    istio.io/dataplane-mode: ambient
+    istio.io/use-waypoint: waypoint

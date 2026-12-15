@@ -1,0 +1,18 @@
+# Exercise 5.3: Istio's waypoint proxy for the namespace exercises (the same as what
+# "istioctl waypoint apply -n exercises" makes). ztunnel only sees connections (layer 4);
+# the waypoint sees HTTP requests (layer 7), so it can split them by weight.
+# The namespace's label istio.io/use-waypoint: waypoint (namespaces/exercises.yaml) sends
+# the namespace's service traffic through it.
+apiVersion: gateway.networking.k8s.io/v1
+kind: Gateway
+metadata:
+  name: waypoint
+  namespace: exercises
+  labels:
+    istio.io/waypoint-for: service
+spec:
+  gatewayClassName: istio-waypoint
+  listeners:
+    - name: mesh
+      port: 15008
+      protocol: HBONE

@@ -1,0 +1,10 @@
+{
+  "name": "greeter",
+  "version": "5.3.0",
+  "private": true,
+  "description": "Greeter service for the Log output app (DevOps with Kubernetes exercise 5.3)",
+  "main": "app.js",
+  "scripts": {
+    "start": "node app.js"
+  }
+}

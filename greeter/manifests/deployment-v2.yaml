@@ -1,0 +1,45 @@
+# Exercise 5.3: greeter version 2. Both versions are the same image; GREETING and VERSION differ.
+# The image is set in log_output/kustomization.yaml (PROJECT/GREETER).
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: greeter-v2
+  namespace: exercises
+  labels:
+    app: greeter
+    version: v2
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: greeter
+      version: v2
+  template:
+    metadata:
+      labels:
+        app: greeter
+        version: v2
+    spec:
+      containers:
+        - name: greeter
+          image: PROJECT/GREETER
+          env:
+            - name: PORT
+              value: "3000"
+            - name: GREETING
+              value: hei
+            - name: VERSION
+              value: v2
+          ports:
+            - containerPort: 3000
+          readinessProbe:
+            httpGet:
+              path: /healthz
+              port: 3000
+            periodSeconds: 5
+          resources:
+            requests:
+              cpu: 5m
+              memory: 32Mi
+            limits:
+              memory: 64Mi

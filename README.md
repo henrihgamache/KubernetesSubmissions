@@ -21,6 +21,7 @@ Secrets are kept encrypted with [SOPS](https://github.com/getsops/sops) and age 
 - `k3d/`: the script that makes the local k3d cluster with Envoy Gateway, used from chapter 5 on (Kubernetes 1.34 from chapter 6 on)
 - `dummysite/`: the DummySite custom resource and its controller (from 5.1 on)
 - `istio/`: Istio in ambient mode, Kiali, and Istio's Bookinfo sample steps (from 5.2 on)
+- `greeter/`: the greeter service that Log output shows a greeting from, in two versions (from 5.3 on)
 - `images/`: pictures for this README (from 3.12 on)
 - `gke/`: scripts to create and delete the Google Kubernetes Engine cluster and to build images that run on it (from 3.1 on)
 
@@ -158,6 +159,26 @@ Prometheus at `http://prom-prometheus-server.monitoring:80`.
 `istio/sample-app.sh` goes through Istio's ambient getting-started with the Bookinfo app, up to the
 clean-up: deploy the app and put the namespace in the mesh, send traffic and look at it in Kiali,
 authorization policies in ztunnel and in a waypoint, and a 90/10 traffic split.
+
+### Log output in the service mesh (5.3)
+
+The namespace `exercises` is in the ambient mesh (`namespaces/exercises.yaml` has the labels
+`istio.io/dataplane-mode: ambient` and `istio.io/use-waypoint: waypoint`), so Log output, ping-pong
+and the greeter talk to each other over mTLS without sidecars.
+
+- `greeter/` is a new service that answers `GET /` with a greeting. Log output's reader asks
+  `http://greeter-svc/` and shows the answer as `greetings: ...`.
+- Two versions run: `greeter-v1` says "hello from v1" and `greeter-v2` says "hei from v2" (one image,
+  different settings).
+- The split: the HTTPRoute `greeter/manifests/httproute.yaml` is attached to the Service
+  `greeter-svc` and sends 75% of the calls to `greeter-svc-1` (v1) and 25% to `greeter-svc-2` (v2).
+  The waypoint proxy (`greeter/manifests/waypoint.yaml`) carries it out, because ztunnel alone only
+  sees connections, not HTTP requests.
+- `log_output/kustomization.yaml` includes `greeter/`, so ArgoCD deploys it with Log output, and
+  the GitHub workflow builds its image too.
+
+In Kiali (Traffic Graph, namespace `exercises`) the edges from `greeter-svc` to v1 and v2 show about
+75% and 25% of the requests.
 
 ## Google Kubernetes Engine (chapter 4)
 

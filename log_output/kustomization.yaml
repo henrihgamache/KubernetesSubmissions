@@ -11,6 +11,8 @@ resources:
   - manifests/service.yaml
   - manifests/gateway.yaml
   - manifests/httproute.yaml
+  # Exercise 5.3: the greeter that Log output shows a greeting from.
+  - ../greeter
 # The deployment says PROJECT/LOG-OUTPUT-WRITER and PROJECT/LOG-OUTPUT-READER; Kustomize
 # swaps in these images. After the first run of the workflow the tag is a commit's id.
 images:
@@ -19,4 +21,7 @@ images:
     newTag: "1.10"
   - name: PROJECT/LOG-OUTPUT-READER
     newName: henrihgamache/log-output-reader
-    newTag: "4.1"
+    newTag: "5.3"
+  - name: PROJECT/GREETER
+    newName: henrihgamache/greeter
+    newTag: "5.3"
