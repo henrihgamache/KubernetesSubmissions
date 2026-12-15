@@ -19,7 +19,7 @@ spec:
         autoscaling.knative.dev/max-scale: "3"
     spec:
       containers:
-        - image: henrihgamache/ping-pong:4.4 # the same image as before; the code did not change
+        - image: henrihhh/ping-pong:4.4 # the same image as before; the code did not change
           # Knative sets the PORT variable itself from containerPort (the app reads PORT), so the
           # deployment no longer sets PORT.
           ports:

@@ -17,7 +17,7 @@ spec:
       serviceAccountName: dummysite-controller
       containers:
         - name: dummysite-controller
-          image: henrihgamache/dummysite-controller:5.1
+          image: henrihhh/dummysite-controller:5.1
           env:
             # The copies are shown through Log output's Gateway, at
             # http://localhost:8081/dummysite/<name>/. A Gateway only takes HTTPRoutes from its

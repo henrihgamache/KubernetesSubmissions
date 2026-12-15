@@ -2,6 +2,8 @@
 
 My exercise submissions for [DevOps with Kubernetes 2026](https://courses.mooc.fi/org/uh-cs/courses/devops-with-kubernetes-2026).
 Each exercise has its own release and tag. The apps are written in Node.js.
+The images the exercises use are on Docker Hub as `henrihhh/<name>:<exercise>`, each built from the release of that exercise
+(for both Intel/AMD and Apple Silicon). The workflows below push newer ones to `ghcr.io/henrihgamache`.
 Secrets are kept encrypted with [SOPS](https://github.com/getsops/sops) and age (`*.enc.yaml`); the age private key is never in this repo.
 
 ## Folders

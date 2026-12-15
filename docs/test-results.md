@@ -2,8 +2,8 @@
 
 Run on 14 December 2026 on a Mac with Apple Silicon, using k3d inside Colima (Docker).
 Each exercise was built from its own tag, and the images were loaded straight into the cluster,
-so nothing was pushed to Docker Hub (the workflows push to ghcr.io, see 4.10). Chapters 2 to 6 of the course (exercises 1.1 to 5.7) are covered,
-apart from what is listed under "Not tested". **43 of 43 checks passed.**
+so nothing was pushed to Docker Hub at the time (the workflows push to ghcr.io, see 4.10). Chapters 2 to 6 of the course (exercises 1.1 to 5.7) are covered,
+apart from what is listed under "Not tested". **44 of 44 checks passed.**
 
 "Command output" pictures are the real output of the command shown, drawn as an image. The Kiali graph
 for 5.3 was taken at the end of the chapter, so it also shows what later exercises added.
@@ -13,8 +13,7 @@ for 5.3 was taken at the end of the chapter, so it also shows what later exercis
 - **Exercises 3.1 to 3.12 (Google Kubernetes Engine):** not run. There are no Google Cloud results or
   screenshots, and nothing here stands in for them.
 - **Exercises 5.5 and 5.8:** written answers, so there is nothing to run.
-- **The real chat service (4.6):** the repository holds a placeholder webhook address. The test sent
-  the messages to a small receiver inside the cluster.
+- **Chat service for staging (4.6):** staging only logs its messages (`MODE=log`); only production sends them to Discord.
 - **Exercise 4.3** answer: the query was run against the `monitoring` namespace; the exercise asks for
   `count(kube_pod_info{namespace="prometheus", created_by_kind="StatefulSet"})`.
 
@@ -34,9 +33,9 @@ These fixes are on the `main` branch. The older exercise releases still hold the
 
 ## Test-only setting
 
-- **5.7:** Knative looks up image tags in the registry. The images here are not on Docker Hub, so the
-  lookup was turned off in the test cluster (`registries-skipping-tag-resolving`). To run 5.7 without
-  that, push the images to Docker Hub first.
+- **5.7:** Knative looks up image tags in the registry. At the time of this test the images were only loaded
+  into k3d, so the lookup was turned off in the test cluster (`registries-skipping-tag-resolving`). The images
+  are on Docker Hub now (`henrihhh/...`), and 5.7 was not run again with them.
 
 ## Exercise 1.1
 
@@ -331,6 +330,11 @@ page:
 ## Exercise 4.6
 
 - **PASS**: 6 broadcasters send each of 5 messages exactly once (to a test webhook: received 5)
+- **PASS**: a todo created in production reaches a real Discord channel through the broadcaster, sent once by one of 6 pods
+
+discord ([as text](screenshots/4.6/discord.txt)):
+
+![Exercise 4.6, discord](screenshots/4.6/discord.png)
 
 six replicas ([as text](screenshots/4.6/six-replicas.txt)):
 

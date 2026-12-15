@@ -1,0 +1,3 @@
+$ kubectl logs -n production -l app=todo-broadcaster --prefix=false --tail=10 2>/dev/null | grep -E 'Sent to|mode' | sed -E 's/^(Connected to NATS).*(mode .*)/\1 ... \2/' | sort | uniq -c
+   6 Connected to NATS ... mode discord
+   1 Sent to discord: A todo was created: "Hello from the todo broadcaster (test)"
