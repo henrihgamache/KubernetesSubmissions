@@ -21,7 +21,7 @@ images:
     newTag: "1.10"
   - name: PROJECT/LOG-OUTPUT-READER
     newName: henrihgamache/log-output-reader
-    newTag: "5.3"
+    newTag: "5.7"
   - name: PROJECT/GREETER
     newName: henrihgamache/greeter
     newTag: "5.3"

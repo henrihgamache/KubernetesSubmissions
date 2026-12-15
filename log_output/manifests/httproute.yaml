@@ -1,7 +1,11 @@
 # Where the Gateway sends each request: /pingpong to ping-pong, everything else to
 # Log output. The longest matching path wins, so /pingpong never reaches Log output.
-# Exercise 3.4: the URLRewrite filter turns /pingpong into / before the request reaches
-# ping-pong, so the app itself answers at its root path.
+#
+# Exercise 5.7: ping-pong is a Knative Service. Knative's Kourier gateway chooses the app by the
+# Host header, so the request goes to Kourier's internal Service with the host name changed to
+# pingpong.exercises.svc.cluster.local (the same address Log output uses inside the cluster), and
+# /pingpong changed to / (exercise 3.4). ping-pong/manifests/referencegrant.yaml allows the
+# backend in the namespace kourier-system.
 apiVersion: gateway.networking.k8s.io/v1
 kind: HTTPRoute
 metadata:
@@ -18,11 +22,13 @@ spec:
       filters:
         - type: URLRewrite
           urlRewrite:
+            hostname: pingpong.exercises.svc.cluster.local
             path:
               type: ReplacePrefixMatch
               replacePrefixMatch: /
       backendRefs:
-        - name: ping-pong-svc
+        - name: kourier-internal
+          namespace: kourier-system
           port: 80
     - matches:
         - path:

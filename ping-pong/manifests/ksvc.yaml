@@ -1,0 +1,48 @@
+# Exercise 5.7: ping-pong is a Knative Service ("serverless") instead of a Rollout and a Service
+# (they were in rollout.yaml and service.yaml until 5.6). Knative makes the pods, a revision for
+# every change, the Kubernetes Service "pingpong", and scales the pods with the number of requests,
+# down to none when nothing calls it.
+#
+# Inside the cluster it answers at http://pingpong.exercises.svc.cluster.local (Knative's Kourier
+# gateway passes the request on). Log output uses that address, and log_output/manifests/httproute.yaml
+# makes it http://localhost:8081/pingpong from outside.
+apiVersion: serving.knative.dev/v1
+kind: Service
+metadata:
+  name: pingpong
+  namespace: exercises
+spec:
+  template:
+    metadata:
+      annotations:
+        # At most 3 pods; with no requests for a while, none (the default).
+        autoscaling.knative.dev/max-scale: "3"
+    spec:
+      containers:
+        - image: henrihgamache/ping-pong:4.4 # the same image as before; the code did not change
+          # Knative sets the PORT variable itself from containerPort (the app reads PORT), so the
+          # deployment no longer sets PORT.
+          ports:
+            - containerPort: 3000
+          env:
+            # Where the database is. The pg package reads these PG* variables itself.
+            - name: PGHOST
+              value: ping-pong-db-svc
+            - name: PGPORT
+              value: "5432"
+            - name: PGUSER
+              value: postgres
+            - name: PGDATABASE
+              value: postgres
+            - name: PGPASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: ping-pong-db-secret
+                  key: POSTGRES_PASSWORD
+          # Exercise 4.1 still holds: a pod gets requests only once its database answers.
+          # (Knative's probes take no port: they always ask the container's port.)
+          readinessProbe:
+            httpGet:
+              path: /readyz
+            periodSeconds: 5
+            timeoutSeconds: 3

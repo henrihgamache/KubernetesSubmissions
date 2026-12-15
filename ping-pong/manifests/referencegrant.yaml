@@ -1,0 +1,17 @@
+# Exercise 5.7: lets the HTTPRoute in the namespace exercises (log_output/manifests/httproute.yaml)
+# send requests to Kourier's internal Service in the namespace kourier-system. Without it the
+# Gateway refuses a backend in another namespace.
+apiVersion: gateway.networking.k8s.io/v1beta1
+kind: ReferenceGrant
+metadata:
+  name: exercises-to-kourier
+  namespace: kourier-system
+spec:
+  from:
+    - group: gateway.networking.k8s.io
+      kind: HTTPRoute
+      namespace: exercises
+  to:
+    - group: ""
+      kind: Service
+      name: kourier-internal

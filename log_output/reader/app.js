@@ -1,4 +1,4 @@
-// Log output reader, exercise 5.3
+// Log output reader, exercise 5.7 (5.3: the greeter; 5.7: ping-pong is a Knative Service)
 // Answers GET / with the text of information.txt and the MESSAGE variable (both
 // from a ConfigMap), the newest line of the file that the writer container writes,
 // the ping-pong count, which it asks the ping-pong app for over HTTP, and (from 5.3 on)
@@ -12,8 +12,8 @@ const path = require('path')
 
 const PORT = process.env.PORT || 3000
 const directory = process.env.FILES_DIR || path.join(__dirname, 'files')
-// The ping-pong service's address inside the cluster (see ping-pong/manifests/service.yaml).
-const PING_PONG_URL = process.env.PING_PONG_URL || 'http://ping-pong-svc:2346/pings'
+// The ping-pong service's address inside the cluster (see ping-pong/manifests/ksvc.yaml).
+const PING_PONG_URL = process.env.PING_PONG_URL || 'http://pingpong.exercises.svc.cluster.local/pings'
 const logPath = path.join(directory, 'log.txt')
 // information.txt from the ConfigMap, mounted as a file.
 const INFORMATION_FILE = process.env.INFORMATION_FILE || path.join(__dirname, 'config', 'information.txt')
@@ -40,7 +40,8 @@ const newestLine = () => {
 
 const pingPongs = async () => {
   try {
-    const response = await fetch(PING_PONG_URL, { signal: AbortSignal.timeout(3000) })
+    // 8 seconds: when ping-pong has no pod (Knative scaled it to zero), the first call waits for one to start.
+    const response = await fetch(PING_PONG_URL, { signal: AbortSignal.timeout(8000) })
     const body = await response.json()
     return body.pings
   } catch (error) {

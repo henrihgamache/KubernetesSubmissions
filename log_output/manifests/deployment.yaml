@@ -41,9 +41,10 @@ spec:
               value: "3000"
             - name: FILES_DIR
               value: /usr/src/app/files
-            # The reader asks ping-pong for the count through its service.
+            # The reader asks ping-pong for the count. Exercise 5.7: ping-pong is a Knative
+            # Service; its full name inside the cluster avoids host name problems with Knative.
             - name: PING_PONG_URL
-              value: http://ping-pong-svc/pings
+              value: http://pingpong.exercises.svc.cluster.local/pings
             # Exercise 5.3: the greeter. The waypoint splits these calls between v1 and v2.
             - name: GREETER_URL
               value: http://greeter-svc/
@@ -65,7 +66,7 @@ spec:
               port: 3000
             initialDelaySeconds: 5
             periodSeconds: 5
-            timeoutSeconds: 4
+            timeoutSeconds: 9 # 5.7: a cold start of ping-pong can take a few seconds
           volumeMounts:
             - name: shared-files
               mountPath: /usr/src/app/files

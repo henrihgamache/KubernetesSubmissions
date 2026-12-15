@@ -7,7 +7,7 @@ Secrets are kept encrypted with [SOPS](https://github.com/getsops/sops) and age 
 ## Folders
 
 - `log_output/`: the Log output app (from 1.10 on, a writer and a reader container in one pod)
-- `ping-pong/`: the ping-pong app
+- `ping-pong/`: the ping-pong app (a Knative Service from 5.7 on)
 - `todo_app/`: the course project's page and picture
 - `todo_backend/`: the course project's todo list (from 2.2 on); the daily database backup is in the configuration repository from 4.10 on
 - `todo_broadcaster/`: sends a chat message for every new or changed todo, from NATS (from 4.6 on)
@@ -65,7 +65,8 @@ count(kube_pod_info{namespace="prometheus", created_by_kind="StatefulSet"})
 
 ### Canary release (4.4)
 
-Ping-pong is an Argo Rollouts `Rollout` (`ping-pong/manifests/rollout.yaml`) with two pods. A new
+(Until 5.6; from 5.7 on ping-pong is a Knative Service, see below.)
+Ping-pong was an Argo Rollouts `Rollout` (`ping-pong/manifests/rollout.yaml`) with two pods. A new
 version first replaces one of them, then the AnalysisTemplate `cpu-usage`
 (`ping-pong/manifests/analysistemplate.yaml`) asks Prometheus once a minute for five minutes:
 
@@ -225,6 +226,21 @@ next request, and a 50/50 split between two revisions (`knative/examples/hello-s
 kubectl get ksvc                                         # the host name is in the URL column
 curl -H "Host: hello.default.<ip>.sslip.io" http://localhost:8086
 ```
+
+### Ping-pong on Knative (5.7)
+
+Ping-pong is a Knative Service (`ping-pong/manifests/ksvc.yaml`) instead of a Rollout and a Service.
+The image and the code are the same; Knative now makes the pods, gives every change its own
+revision, and scales the pods with the requests (from none up to 3).
+
+- Log output asks for the count at `http://pingpong.exercises.svc.cluster.local/pings`. The full name
+  avoids host name problems with Knative's Kourier gateway.
+- `http://localhost:8081/pingpong` still works: `log_output/manifests/httproute.yaml` sends
+  `/pingpong` to Kourier's internal Service with the host name rewritten to
+  `pingpong.exercises.svc.cluster.local` and the path to `/`. `ping-pong/manifests/referencegrant.yaml`
+  allows the route to use a Service in the namespace `kourier-system`.
+- Log output's readiness probe asks ping-pong every 5 seconds, so ping-pong keeps one pod. If
+  nothing called it, Knative would remove the pod after about a minute.
 
 ## Google Kubernetes Engine (chapter 4)
 
