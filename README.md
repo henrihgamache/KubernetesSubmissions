@@ -242,6 +242,36 @@ revision, and scales the pods with the requests (from none up to 3).
 - Log output's readiness probe asks ping-pong every 5 seconds, so ping-pong keeps one pod. If
   nothing called it, Knative would remove the pod after about a minute.
 
+### The CNCF landscape (5.8)
+
+![The CNCF landscape with what I used circled](images/landscape.png)
+
+TODO(Henri): save your circled copy of https://landscape.cncf.io/images/landscape.png as
+`images/landscape.png` (one color for what you used, another for what was used under the hood).
+
+What I used (first color):
+
+- **Kubernetes** in the whole course, as **k3s** (through k3d) on my own computer, and as Google
+  Kubernetes Engine in part 4
+- **Helm** to install Prometheus, Grafana, Loki, NATS and Envoy Gateway
+- **Prometheus** for metrics (and for Argo Rollouts' analysis in 4.4), **Grafana** for dashboards,
+  **Loki** for logs
+- **PostgreSQL** as the database of ping-pong and the course project
+- **NATS** for the todo broadcaster (4.6)
+- **Argo CD** for GitOps (4.7 to 4.10) and **Argo Rollouts** for the canary release (4.4)
+- **Envoy Gateway** for the Gateway API in k3d (chapters 5 and 6)
+- **Istio** and **Kiali** for the service mesh (5.2 and 5.3)
+- **Knative** Serving for serverless ping-pong (5.6 and 5.7)
+- **Kustomize**, **SOPS** (encrypted secrets), **Docker** and **GitHub Actions**
+- TODO(Henri): what you have used outside of the course, marked "outside of the course"
+
+What something I used depended on (second color):
+
+- **containerd** runs the containers in k3s, **Flannel** is k3s's network, **CoreDNS** its DNS
+- **Traefik** was k3s's default ingress until I switched it off in chapter 5
+- **Envoy** is inside Envoy Gateway, Istio's waypoint proxy and Knative's Kourier
+- **etcd** keeps the state of GKE's control plane
+
 ## Google Kubernetes Engine (chapter 4)
 
 The cluster costs money while it exists, so it is made and deleted with scripts:
