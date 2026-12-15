@@ -20,6 +20,7 @@ Secrets are kept encrypted with [SOPS](https://github.com/getsops/sops) and age 
 - `gke/github-workflows/`: the GitHub Actions from 3.6 to 3.8 that deployed the course project to GKE. From 4.1 on they are kept here, outside `.github/workflows/`, so they no longer run (the GKE cluster is gone)
 - `k3d/`: the script that makes the local k3d cluster with Envoy Gateway, used from chapter 5 on (Kubernetes 1.34 from chapter 6 on)
 - `dummysite/`: the DummySite custom resource and its controller (from 5.1 on)
+- `istio/`: Istio in ambient mode, Kiali, and Istio's Bookinfo sample steps (from 5.2 on)
 - `images/`: pictures for this README (from 3.12 on)
 - `gke/`: scripts to create and delete the Google Kubernetes Engine cluster and to build images that run on it (from 3.1 on)
 
@@ -146,6 +147,17 @@ kubectl apply -f dummysite/manifests/clusterrole.yaml -f dummysite/manifests/ser
 kubectl apply -f dummysite/manifests/deployment.yaml  # the controller
 kubectl apply -f dummysite/manifests/dummysite-example.yaml  # a copy of https://example.com/
 ```
+
+### Istio service mesh in ambient mode (5.2)
+
+`istio/install-istio.sh` installs Istio with the ambient profile (no sidecars: a ztunnel on each node
+carries the traffic and adds mTLS, and a waypoint proxy is added only where layer 7 features are
+needed) and Kiali. `istio/kiali.yaml` is Istio's Kiali sample, changed so that Kiali reads our own
+Prometheus at `http://prom-prometheus-server.monitoring:80`.
+
+`istio/sample-app.sh` goes through Istio's ambient getting-started with the Bookinfo app, up to the
+clean-up: deploy the app and put the namespace in the mesh, send traffic and look at it in Kiali,
+authorization policies in ztunnel and in a waypoint, and a 90/10 traffic split.
 
 ## Google Kubernetes Engine (chapter 4)
 

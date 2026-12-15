@@ -1,0 +1,21 @@
+# Istio's ambient getting-started, "Manage traffic": 90% of the calls to the reviews service go
+# to reviews-v1 and 10% to reviews-v2. The waypoint does the splitting.
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: reviews
+  namespace: default
+spec:
+  parentRefs:
+    - group: ""
+      kind: Service
+      name: reviews
+      port: 9080
+  rules:
+    - backendRefs:
+        - name: reviews-v1
+          port: 9080
+          weight: 90
+        - name: reviews-v2
+          port: 9080
+          weight: 10
