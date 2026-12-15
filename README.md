@@ -95,9 +95,13 @@ message is only lost.
 ### GitOps for Log output (4.7)
 
 A push to main that changes `log_output/reader` or `log_output/writer` runs
-`.github/workflows/log-output.yaml`: it builds both images, pushes them to Docker Hub tagged with the
+`.github/workflows/log-output.yaml`: it builds the images, pushes them to a registry tagged with the
 commit id, sets those tags in `log_output/kustomization.yaml` and commits it. ArgoCD
 (`argocd/log-output-app.yaml`) follows `log_output/` on main and updates the cluster by itself.
+
+Both workflows push to Docker Hub when the repository has the secrets `DOCKERHUB_USERNAME` and
+`DOCKERHUB_TOKEN`. Without them they push to GitHub's registry, `ghcr.io/henrihgamache`, with the
+token GitHub gives every run.
 
 ### GitOps for the project (4.8)
 
@@ -123,7 +127,7 @@ Staging answers at http://localhost:8084 and production at http://localhost:8083
 This repository has the code. The project's Kubernetes configuration is in
 [henrihgamache/KubernetesSubmissionsConfig](https://github.com/henrihgamache/KubernetesSubmissionsConfig), and ArgoCD
 follows that repository only. `.github/workflows/project.yaml` builds the images here, then checks
-out the configuration repository with the token `CONFIG_REPO_TOKEN` and commits the new image tags
+out the configuration repository with a deploy key (the secret `CONFIG_REPO_SSH_KEY`) and commits the new image tags
 there: into staging for a push to main, into production for a pushed tag.
 
 ## Chapter 6
