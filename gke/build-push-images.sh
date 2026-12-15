@@ -47,6 +47,7 @@ for ref in $refs; do
     todo-backend) dir=todo_backend ;;
     todo-reminder) dir=todo_reminder ;;
     todo-broadcaster) dir=todo_broadcaster ;;
+    dummysite-controller) dir=dummysite/controller ;;
     *) echo "Don't know where the code for $ref is, skipping it"; continue ;;
   esac
   echo "Building and pushing $ref from $dir"

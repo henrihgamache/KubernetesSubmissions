@@ -1,0 +1,9 @@
+# Exercise 5.1: the test from the exercise. Once the pod is ready the copy is at
+# http://localhost:8081/dummysite/example/
+apiVersion: stable.dwk/v1
+kind: DummySite
+metadata:
+  name: example
+  namespace: exercises
+spec:
+  website_url: https://example.com/

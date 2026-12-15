@@ -7,6 +7,10 @@
 #   http://localhost:8081   Log output and ping-pong (Gateway port 80, namespace exercises)
 #   http://localhost:8083   the course project (Gateway port 8080; namespace project, production from 4.9)
 #   http://localhost:8084   the project's staging environment (Gateway port 8081, from 4.9)
+#   http://localhost:8086   Knative's Kourier (from 5.6; k3d maps it to port 8090, see knative/)
+#
+# Chapter 6: the cluster runs Kubernetes 1.34 (K3S_IMAGE), which the newest Knative needs
+# (exercise 5.6). Istio (5.2) works on it too.
 #
 # Usage: ./k3d/create-cluster.sh
 # Needs docker, k3d, kubectl and helm. Delete everything later with: k3d cluster delete
@@ -16,13 +20,16 @@ cd "$(dirname "$0")"
 # The Envoy Gateway release to install. Look for the newest one at
 # https://gateway.envoyproxy.io/news/releases/ and change this if you like.
 ENVOY_GATEWAY_VERSION="${ENVOY_GATEWAY_VERSION:-v1.5.0}"
+K3S_IMAGE="${K3S_IMAGE:-rancher/k3s:v1.34.1-k3s1}"
 
 k3d cluster create --agents 2 \
   -p 8081:80@loadbalancer \
   --port 8082:30080@agent:0 \
   -p 8083:8080@loadbalancer \
   -p 8084:8081@loadbalancer \
-  --k3s-arg '--disable=traefik@server:0'
+  -p 8086:8090@loadbalancer \
+  --k3s-arg '--disable=traefik@server:0' \
+  --image "$K3S_IMAGE"
 
 # Envoy Gateway also installs the Gateway API's CRDs (Gateway, HTTPRoute and so on).
 helm upgrade --install eg oci://docker.io/envoyproxy/gateway-helm \

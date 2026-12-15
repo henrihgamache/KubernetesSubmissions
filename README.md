@@ -18,7 +18,8 @@ Secrets are kept encrypted with [SOPS](https://github.com/getsops/sops) and age 
 - `argocd/`: ArgoCD Applications that deploy from this repo (from 4.7 on)
 - `.github/workflows/`: GitHub Actions that build the images and commit their new tags for ArgoCD (from 4.7 on)
 - `gke/github-workflows/`: the GitHub Actions from 3.6 to 3.8 that deployed the course project to GKE. From 4.1 on they are kept here, outside `.github/workflows/`, so they no longer run (the GKE cluster is gone)
-- `k3d/`: the script that makes the local k3d cluster with Envoy Gateway, used from chapter 5 on
+- `k3d/`: the script that makes the local k3d cluster with Envoy Gateway, used from chapter 5 on (Kubernetes 1.34 from chapter 6 on)
+- `dummysite/`: the DummySite custom resource and its controller (from 5.1 on)
 - `images/`: pictures for this README (from 3.12 on)
 - `gke/`: scripts to create and delete the Google Kubernetes Engine cluster and to build images that run on it (from 3.1 on)
 
@@ -118,6 +119,33 @@ This repository has the code. The project's Kubernetes configuration is in
 follows that repository only. `.github/workflows/project.yaml` builds the images here, then checks
 out the configuration repository with the token `CONFIG_REPO_TOKEN` and commits the new image tags
 there: into staging for a push to main, into production for a pushed tag.
+
+## Chapter 6
+
+### DummySite: a custom resource and its controller (5.1)
+
+`dummysite/manifests/crd.yaml` adds the resource `DummySite` (`stable.dwk/v1`) with one field,
+`spec.website_url`. The controller (`dummysite/controller/app.js`, Node.js with no packages) talks to
+the Kubernetes API directly with its ServiceAccount's token. It lists and watches DummySites in every
+namespace, and for each one it makes, with server-side apply:
+
+- a Deployment: an init container (curl) downloads the page once into an emptyDir and adds
+  `<base href="website_url">` to it, so its pictures, styles and links still load from the original
+  site; nginx serves the copy
+- a Service in front of it
+- an HTTPRoute on Log output's Gateway, so the copy is at `http://localhost:8081/dummysite/<name>/`
+
+Every object it makes has an ownerReference to its DummySite, so `kubectl delete dummysite <name>`
+removes them too. The controller writes what happened into the DummySite's status
+(`kubectl get dummysites -A`).
+
+```sh
+kubectl apply -f dummysite/manifests/namespace.yaml -f dummysite/manifests/crd.yaml
+kubectl apply -f dummysite/manifests/clusterrole.yaml -f dummysite/manifests/serviceaccount.yaml \
+  -f dummysite/manifests/clusterrolebinding.yaml   # role, account and binding
+kubectl apply -f dummysite/manifests/deployment.yaml  # the controller
+kubectl apply -f dummysite/manifests/dummysite-example.yaml  # a copy of https://example.com/
+```
 
 ## Google Kubernetes Engine (chapter 4)
 

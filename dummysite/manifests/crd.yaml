@@ -1,0 +1,58 @@
+# Exercise 5.1: the DummySite resource. A DummySite says only which page to copy:
+#   spec.website_url (a string, an http:// or https:// address).
+# The controller (deployment.yaml) writes what it did into status.
+apiVersion: apiextensions.k8s.io/v1
+kind: CustomResourceDefinition
+metadata:
+  name: dummysites.stable.dwk
+spec:
+  group: stable.dwk
+  scope: Namespaced
+  names:
+    kind: DummySite
+    plural: dummysites
+    singular: dummysite
+    shortNames:
+      - ds
+  versions:
+    - name: v1
+      served: true
+      storage: true
+      subresources:
+        status: {}
+      additionalPrinterColumns:
+        - name: Website
+          type: string
+          jsonPath: .spec.website_url
+        - name: Status
+          type: string
+          jsonPath: .status.phase
+        - name: Age
+          type: date
+          jsonPath: .metadata.creationTimestamp
+      schema:
+        openAPIV3Schema:
+          type: object
+          required:
+            - spec
+          properties:
+            spec:
+              type: object
+              required:
+                - website_url
+              properties:
+                website_url:
+                  type: string
+                  pattern: '^https?://'
+                  description: The page to copy, like https://example.com/
+            status:
+              type: object
+              properties:
+                phase:
+                  type: string
+                message:
+                  type: string
+                url:
+                  type: string
+                observedGeneration:
+                  type: integer

@@ -1,0 +1,43 @@
+# Exercise 5.1: the DummySite controller (code in dummysite/controller).
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: dummysite-controller
+  namespace: dummysite
+spec:
+  replicas: 1 # one controller only, so two of them never work on the same DummySite
+  selector:
+    matchLabels:
+      app: dummysite-controller
+  template:
+    metadata:
+      labels:
+        app: dummysite-controller
+    spec:
+      serviceAccountName: dummysite-controller
+      containers:
+        - name: dummysite-controller
+          image: henrihgamache/dummysite-controller:5.1
+          env:
+            # The copies are shown through Log output's Gateway, at
+            # http://localhost:8081/dummysite/<name>/. A Gateway only takes HTTPRoutes from its
+            # own namespace, so this works for DummySites in the namespace exercises. Remove
+            # GATEWAY_NAME to make only the Deployment and Service.
+            - name: GATEWAY_NAME
+              value: log-output-gateway
+            - name: GATEWAY_NAMESPACE
+              value: exercises
+            - name: PUBLIC_URL
+              value: http://localhost:8081
+          ports:
+            - containerPort: 8080
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: 8080
+          resources:
+            requests:
+              cpu: 10m
+              memory: 32Mi
+            limits:
+              memory: 128Mi
