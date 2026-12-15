@@ -1,0 +1,17 @@
+$ kubectl get applications -n argocd; for ns in staging production; do echo; echo "namespace $ns:"; kubectl get po -n $ns -o jsonpath='{range .items[*]}{.metadata.name}{"  "}{.spec.containers[0].image}{"\n"}{end}' | sed -E 's/:([0-9a-f]{7})[0-9a-f]{33}/:\1/' | sort -u -k2 ; done
+NAME                 SYNC STATUS   HEALTH STATUS
+log-output           Synced        Degraded
+project-production   Synced        Healthy
+project-staging      Synced        Healthy
+
+namespace staging:
+todo-app-dep-5cfb5946b-6bh77  ghcr.io/henrihgamache/todo-app:bdef825
+todo-backend-dep-6f99d777cc-7j4pk  ghcr.io/henrihgamache/todo-backend:bdef825
+todo-broadcaster-dep-6c977b5779-2vf5z  ghcr.io/henrihgamache/todo-broadcaster:bdef825
+todo-db-stset-0  postgres:18.0
+
+namespace production:
+todo-app-dep-759dd8f4-vtlhp  ghcr.io/henrihgamache/todo-app:18955a1
+todo-backend-dep-575c4d9cdf-t8gkr  ghcr.io/henrihgamache/todo-backend:18955a1
+todo-broadcaster-dep-69dc5586c9-5tdcw  ghcr.io/henrihgamache/todo-broadcaster:18955a1
+todo-db-stset-0  postgres:18.0

@@ -1,0 +1,9 @@
+$ gh run list -R henrihgamache/KubernetesSubmissions --limit 4 --json workflowName,headBranch,event,conclusion --jq '.[]|[.workflowName,.event,.headBranch,.conclusion]|@tsv'; echo; git -C ~/KubernetesSubmissionsConfig log --format='%h %s' -3 | cut -c1-110
+Release the project	push	production-1	success
+Release Log output	push	main	success
+Release the project	push	main	success
+Release Log output	push	main	failure
+
+819e79b New production version released 18955a13f4c9f46dcdca9d9f41ec134b1f2e0dfb (production-1)
+3113b88 New staging version released bdef82586f994ad83c377d8946fd333e1a13ce6d (main)
+55fd2f2 Exercise 4.10

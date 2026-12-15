@@ -2,8 +2,8 @@
 
 Run on 14 December 2026 on a Mac with Apple Silicon, using k3d inside Colima (Docker).
 Each exercise was built from its own tag, and the images were loaded straight into the cluster,
-so nothing was pushed to Docker Hub. Chapters 2 to 6 of the course (exercises 1.1 to 5.7) are covered,
-apart from what is listed under "Not tested". **41 of 41 checks passed.**
+so nothing was pushed to Docker Hub (the workflows push to ghcr.io, see 4.10). Chapters 2 to 6 of the course (exercises 1.1 to 5.7) are covered,
+apart from what is listed under "Not tested". **43 of 43 checks passed.**
 
 "Command output" pictures are the real output of the command shown, drawn as an image. The Kiali graph
 for 5.3 was taken at the end of the chapter, so it also shows what later exercises added.
@@ -12,8 +12,6 @@ for 5.3 was taken at the end of the chapter, so it also shows what later exercis
 
 - **Exercises 3.1 to 3.12 (Google Kubernetes Engine):** not run. There are no Google Cloud results or
   screenshots, and nothing here stands in for them.
-- **GitHub Actions workflows (3.6 to 3.8, 4.7 to 4.10, 5.3):** they need secrets that are not set,
-  so no images were built or committed by them. The Argo CD checks use images built on the Mac.
 - **Exercises 5.5 and 5.8:** written answers, so there is nothing to run.
 - **The real chat service (4.6):** the repository holds a placeholder webhook address. The test sent
   the messages to a small receiver inside the cluster.
@@ -24,6 +22,9 @@ for 5.3 was taken at the end of the chapter, so it also shows what later exercis
 
 - **4.4:** `k3d/install-argo-rollouts.sh` failed because Argo Rollouts' definitions are too large
   for a plain `kubectl apply`. It now uses `--server-side`.
+- **4.7 to 4.10:** the workflows failed (the bottom row of the 4.10 workflows picture) because the repository had no
+  Docker Hub secrets. They now push to `ghcr.io` with GitHub's own token when those secrets are missing,
+  and write to the configuration repository with a deploy key.
 - **5.2:** `istio/install-istio.sh` left every new pod without a network, because Istio 1.32 put its
   plugin in a folder that this k3s does not read. The script now sets the folder.
 - **5.6:** Knative 1.24 needs Kubernetes 1.35, but the cluster was made with 1.34, so every Knative
@@ -337,7 +338,7 @@ six replicas ([as text](screenshots/4.6/six-replicas.txt)):
 
 ## Exercise 4.7
 
-- **PASS**: ArgoCD deploys Log output from the GitHub repo (the image-building workflow was not tested)
+- **PASS**: ArgoCD deploys Log output from the GitHub repo (the image-building workflow is checked under 4.10)
 
 argocd:
 
@@ -349,7 +350,7 @@ sync ([as text](screenshots/4.7/sync.txt)):
 
 ## Exercise 4.8
 
-- **PASS**: ArgoCD deploys the project from the GitHub repo (the image-building workflow was not tested)
+- **PASS**: ArgoCD deploys the project from the GitHub repo (the image-building workflow is checked under 4.10)
 
 argocd:
 
@@ -382,6 +383,8 @@ staging:
 ## Exercise 4.10
 
 - **PASS**: both environments deploy from the separate configuration repository
+- **PASS**: the workflows build the images, push them to ghcr.io and write the new tags into the configuration repository (staging for a push to main, production for the pushed tag production-1)
+- **PASS**: a new cluster runs staging and production from images downloaded from ghcr.io; the todo added in staging is not in production
 
 argocd:
 
@@ -390,6 +393,14 @@ argocd:
 config repo ([as text](screenshots/4.10/config-repo.txt)):
 
 ![Exercise 4.10, config-repo](screenshots/4.10/config-repo.png)
+
+images from ghcr ([as text](screenshots/4.10/images-from-ghcr.txt)):
+
+![Exercise 4.10, images-from-ghcr](screenshots/4.10/images-from-ghcr.png)
+
+workflows ([as text](screenshots/4.10/workflows.txt)):
+
+![Exercise 4.10, workflows](screenshots/4.10/workflows.png)
 
 ## Exercise 5.1
 
